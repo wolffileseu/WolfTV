@@ -10,6 +10,11 @@ A 24/7 Wolfenstein: Enemy Territory broadcast on Twitch, made of three parts:
 | **WolfTV Agent** — runs ET and OBS, directs the camera, HTTP API | stream PC | [wolffileseu/WolfTV_Agent](https://github.com/wolffileseu/WolfTV_Agent) |
 | **WolfTV Panel** — web control panel: rotation, events, overlay, replays | web server | [wolffileseu/WolfTV_Web](https://github.com/wolffileseu/WolfTV_Web) |
 
+<p align="center">
+  <a href="assets/shots/stream.webp"><img src="assets/shots/stream.webp" alt="The broadcast" width="49%"></a>
+  <a href="assets/shots/angles.webp"><img src="assets/shots/angles.webp" alt="Panel: camera angles" width="49%"></a>
+</p>
+
 ## 📖 Installation guide
 
 **→ [wolffileseu.github.io/WolfTV](https://wolffileseu.github.io/WolfTV/)**
