@@ -851,7 +851,7 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <tr><td>Server slots</td><td>every angle is one more spectator on the server</td></tr>
     <tr><td>Machine</td><td>every angle costs about as much CPU/GPU and RAM as the live ET (720p on a strong CPU, more with a GPU)</td></tr>
     <tr><td>Ports</td><td>pipes <code>8800</code>–<code>8802</code> on <code>127.0.0.1</code> (<code>angle_pipe_base</code>), nothing to open</td></tr>
-    <tr><td>Files</td><td><code>angles/a2</code> … next to <code>config.json</code>: the angles' own ET folders (own etkey, the mods linked from the live folder)</td></tr>
+    <tr><td>Files</td><td>WolfTV client 1.5+: the angles use the live ET folder, each with its own key file (<code>etmain/etkey-a2</code> …) — no extra disk space. Older clients: own folders <code>angles/a2</code> … next to <code>config.json</code> (mods linked, can be deleted after the client update)</td></tr>
     <tr><td>Windows without OBS</td><td>not supported — use OBS</td></tr>
   </table></div>
 </section>
