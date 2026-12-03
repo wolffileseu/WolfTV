@@ -1,0 +1,104 @@
+# WolfTV -- the complete package: camera (ET client + agent + ffmpeg stream),
+# web panel, database. One file:
+#
+#   mkdir paks && cp /path/to/etmain/pak0.pk3 pak1.pk3 pak2.pk3 paks/
+#   (set TWITCH_STREAM_KEY / TWITCH_CHANNEL below)
+#   docker compose up -d --build
+#   docker compose logs panel | grep admin     # first login
+#
+# Then open http://<server>:8080 -- the panel already knows the agent.
+# Guide: https://wolffileseu.github.io/WolfTV/#docker
+
+x-common-env: &tz
+  TZ: "Europe/Luxembourg"
+
+services:
+  # creates the shared secrets once (database password, agent token)
+  secrets:
+    image: debian:trixie-slim
+    command: >
+      sh -c 'umask 022; cd /secrets;
+             [ -s db_password ] || head -c 24 /dev/urandom | od -An -tx1 | tr -d " \n" > db_password;
+             [ -s agent_token ] || head -c 24 /dev/urandom | od -An -tx1 | tr -d " \n" > agent_token'
+    volumes:
+      - secrets:/secrets
+    restart: "no"
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      <<: *tz
+      MARIADB_DATABASE: wolftv
+      MARIADB_USER: wolftv
+      MARIADB_PASSWORD_FILE: /secrets/db_password
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db:/var/lib/mysql
+      - secrets:/secrets:ro
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+
+  # ET client + agent on a virtual screen, streaming with ffmpeg (no OBS)
+  wolftv:
+    build:
+      context: https://github.com/wolffileseu/WolfTV_Agent.git#main:deploy/docker
+    image: wolftv-camera
+    restart: unless-stopped
+    shm_size: "256m"
+    environment:
+      <<: *tz
+      WOLFTV_RESOLUTION: "720p"        # first start; later in the panel (System -> Stream quality). 720p without a GPU
+      TWITCH_STREAM_KEY: ""            # dashboard.twitch.tv -> Settings -> Stream (first start only)
+      WOLFTV_TOKEN_FILE: /secrets/agent_token
+    volumes:
+      - camera:/data
+      - ./paks:/paks:ro
+      - secrets:/secrets:ro
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+    # Intel / AMD GPU (rendering + encoding): uncomment
+    # devices:
+    #   - /dev/dri:/dev/dri
+    # NVIDIA GPU (needs the NVIDIA Container Toolkit): uncomment
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - capabilities: [gpu]
+
+  # the web panel (PHP + Apache, runs tick.php every minute)
+  panel:
+    build:
+      context: https://github.com/wolffileseu/WolfTV_Web.git#main
+      dockerfile: docker/Dockerfile
+    image: wolftv-panel
+    restart: unless-stopped
+    ports:
+      - "8080:80"                      # the panel; put a TLS proxy in front for the internet
+    environment:
+      <<: *tz
+      DB_HOST: db
+      DB_NAME: wolftv
+      DB_USER: wolftv
+      DB_PASSWORD_FILE: /secrets/db_password
+      AGENT_URL: http://wolftv:8788
+      AGENT_TOKEN_FILE: /secrets/agent_token
+      WOLFTV_ADMIN_USER: admin
+      WOLFTV_ADMIN_PASSWORD: ""        # empty = random, printed in the log once
+      TWITCH_CHANNEL: ""               # your channel name, for the player on the watch page
+      SECURE_COOKIES: "0"              # "1" behind an HTTPS proxy (first start only)
+    volumes:
+      - panel:/var/www/html
+      - secrets:/secrets:ro
+    depends_on:
+      - db
+      - wolftv
+
+volumes:
+  secrets:
+  db:
+  camera:
+  panel:

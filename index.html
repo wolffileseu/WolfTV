@@ -172,6 +172,8 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
   <li class="sub"><a href="#token">Token &amp; firewall</a></li>
   <li class="sub"><a href="#autostart">Autostart</a></li>
   <li class="sub"><a href="#headless">Linux without a screen</a></li>
+  <li class="sub"><a href="#docker">Everything in Docker</a></li>
+  <li class="sub"><a href="#gpu">Graphics card &amp; resolution</a></li>
   <li><a href="#panel">4 · Web panel</a></li>
   <li class="sub"><a href="#upload">Upload</a></li>
   <li class="sub"><a href="#installer">Installer</a></li>
@@ -436,20 +438,49 @@ Get-Process wolftv-agent</pre></div></li>
   </ol>
   <p>On Linux, start it from your desktop session's autostart (or a user systemd unit inside the graphical session) with <code>Restart=on-failure</code>.</p>
 
-  <h3 id="headless">Linux server without a screen <span class="tag">no GPU, no OBS</span></h3>
+  <h3 id="headless">Linux server without a screen <span class="tag">no OBS</span></h3>
   <p>A Linux server (VPS) can run WolfTV on its own: the client draws into a virtual screen, and the agent streams that screen to Twitch with ffmpeg. No OBS, no scenes, no overlay, silent audio track.</p>
   <ol class="steps">
     <li><b>One command</b> — installs the packages (any distro: apt, dnf, zypper, pacman, …), the latest client, the game data, <code>config.json</code> and the services:
       <div class="code"><span class="lbl">Shell</span><button>Copy</button><pre>curl -fsSLO https://github.com/wolffileseu/WolfTV_Agent/releases/latest/download/wolftv-agent
 chmod +x wolftv-agent &amp;&amp; ./wolftv-agent setup</pre></div>
-      It asks for the folder with <code>pak0.pk3 pak1.pk3 pak2.pk3</code> (copy them from an original ET install first) and your <b>Twitch stream key</b>, and prints the agent URL and token for the panel at the end.</li>
-    <li><b>Or Docker:</b> in <a href="https://github.com/wolffileseu/WolfTV_Agent/tree/main/deploy/docker"><code>deploy/docker</code></a> put the paks into <code>paks/</code>, set <code>TWITCH_STREAM_KEY</code> in <code>docker-compose.yml</code>, then
-      <div class="code"><span class="lbl">Shell</span><button>Copy</button><pre>docker compose up -d --build
-docker compose logs | grep token</pre></div></li>
+      It asks for the folder with <code>pak0.pk3 pak1.pk3 pak2.pk3</code> (copy them from an original ET install first) and your <b>Twitch stream key</b>, and prints the agent URL and token for the panel at the end. Found a graphics card? Then it also installs what the GPU needs — see <a href="#gpu">Graphics card &amp; resolution</a>.</li>
     <li><b>Panel:</b> enter the agent URL and token, open port 8788 for the panel's IP only, click <i>Start</i>.</li>
   </ol>
-  <div class="warn"><b>720p, not 1080p.</b> Without a graphics card the CPU draws every frame. Measured on 4 cores: 720p runs at 26–28 fps with the stream (about 3 cores, 800 MB RAM); 1080p only reaches 17 fps before encoding. For 1080p use a PC with a graphics card and OBS.</div>
+  <div class="warn"><b>Without a graphics card: 720p, not 1080p.</b> The CPU draws every frame. Measured on 4 cores: 720p runs at 26–28 fps with the stream (about 3 cores, 800 MB RAM); 1080p only reaches 17 fps before encoding. For 1080p give the box a GPU — an iGPU is enough.</div>
   <p>Agent updates and restarts keep ET and the stream running. To look at the picture: <code>x11vnc -display :140 -localhost</code> and a VNC viewer through an SSH tunnel.</p>
+
+  <h3 id="docker">Everything in Docker <span class="tag">camera + panel + database</span></h3>
+  <p>One compose file runs the whole thing on one Linux server: the camera (WolfTV client, agent, ffmpeg stream), the web panel with its cron, and MariaDB. Secrets (database password, agent token) are generated on the first start and shared between the containers — nothing to type in.</p>
+  <ol class="steps">
+    <li><b>Get the compose file</b> and put the game data next to it:
+      <div class="code"><span class="lbl">Shell</span><button>Copy</button><pre>mkdir wolftv &amp;&amp; cd wolftv
+curl -fsSLO https://raw.githubusercontent.com/wolffileseu/WolfTV/main/docker/docker-compose.yml
+mkdir paks &amp;&amp; cp /path/to/etmain/pak0.pk3 /path/to/etmain/pak1.pk3 /path/to/etmain/pak2.pk3 paks/</pre></div></li>
+    <li><b>Edit <code>docker-compose.yml</code>:</b> your <code>TWITCH_STREAM_KEY</code>, <code>TWITCH_CHANNEL</code>, the time zone, and the start resolution (<code>WOLFTV_RESOLUTION</code>). With a graphics card, uncomment the <code>devices</code> (Intel/AMD) or <code>deploy</code> (NVIDIA) block.</li>
+    <li><b>Start it</b> and read the admin password:
+      <div class="code"><span class="lbl">Shell</span><button>Copy</button><pre>docker compose up -d --build
+docker compose logs panel | grep admin</pre></div></li>
+    <li><b>Open</b> <code>http://SERVER:8080</code>, log in as <code>admin</code>, change the password under <i>Settings</i>. The panel already knows the agent — click <i>Start</i>.</li>
+  </ol>
+  <div class="note"><b>Internet-facing?</b>Put a TLS reverse proxy (Caddy, nginx, Traefik) in front of port 8080 and set <code>SECURE_COOKIES: "1"</code> for the panel (HTTPS-only cookies; read on the first start). The agent port is not published at all — only the panel talks to it, inside Docker.</div>
+
+  <h3 id="gpu">Graphics card &amp; resolution <span class="tag">any PC, with or without GPU</span></h3>
+  <p>The panel's <b>System → Stream quality</b> card sets the resolution (480p, 540p, 720p, 900p, 1080p, 1440p, 2160p), frames per second, bitrate and encoder. Changes apply live: ET switches size, the stream restarts for a few seconds. The agent finds out by itself what the machine can do — it tests every encoder once — and <i>auto</i> takes the best one.</p>
+  <div class="tblw"><table>
+    <tr><th>Machine</th><th>What happens</th><th>Choose</th></tr>
+    <tr><td>Linux, no GPU</td><td>ET renders on the CPU, x264 encodes</td><td>720p (4 cores)</td></tr>
+    <tr><td>Linux, Intel iGPU or AMD</td><td>ET renders on the GPU (VirtualGL), VA-API encodes</td><td>1080p</td></tr>
+    <tr><td>Linux, NVIDIA</td><td>ET renders on the GPU (VirtualGL), NVENC encodes — install the NVIDIA driver first</td><td>1080p or more</td></tr>
+    <tr><td>Windows with OBS</td><td>the graphics card renders, OBS encodes — the panel sets OBS's canvas size and fps</td><td>what the card does</td></tr>
+    <tr><td>Windows without OBS</td><td>ffmpeg grabs the ET window and encodes with NVENC, QuickSync or AMF (or x264)</td><td>what the card does</td></tr>
+  </table></div>
+  <ol class="steps">
+    <li><b>Proxmox: Intel iGPU into the VM.</b> Up to 10th gen: GVT-g (<code>intel_iommu=on i915.enable_gvt=1</code> on the host, then add a <i>mdev</i> PCI device to the VM). 11th gen and newer: SR-IOV. Any card: full PCI passthrough. In the VM, <code>ls /dev/dri</code> must show <code>renderD128</code>.</li>
+    <li><b>Run setup again</b> (<code>./wolftv-agent setup</code>) — it sees the GPU and installs VirtualGL and the video drivers. Docker: pass <code>/dev/dri</code> as in the compose file.</li>
+    <li><b>Panel → System → Stream quality → <i>Detect hardware again</i></b>, then pick the resolution.</li>
+  </ol>
+  <div class="note"><b>Windows in a VM</b>needs a display for ET to draw on: install a virtual display driver and connect with Parsec or similar, not RDP (an RDP session has no GPU).</div>
 </section>
 
 <!-- ============================================================ 4 -->
