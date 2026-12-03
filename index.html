@@ -436,18 +436,20 @@ Get-Process wolftv-agent</pre></div></li>
   </ol>
   <p>On Linux, start it from your desktop session's autostart (or a user systemd unit inside the graphical session) with <code>Restart=on-failure</code>.</p>
 
-  <h3 id="headless">Linux server without a screen <span class="tag">test</span></h3>
-  <p>To try everything on a server with no monitor and no OBS: the client draws into a virtual screen (Xvfb), and the agent leaves OBS out. ET, director, chat bridge, rotation and replays work; nothing is streamed.</p>
+  <h3 id="headless">Linux server without a screen <span class="tag">no GPU, no OBS</span></h3>
+  <p>A Linux server (VPS) can run WolfTV on its own: the client draws into a virtual screen, and the agent streams that screen to Twitch with ffmpeg. No OBS, no scenes, no overlay, silent audio track.</p>
   <ol class="steps">
-    <li><b>Packages:</b> <div class="code"><span class="lbl">Shell</span><button>Copy</button><pre>sudo apt install xvfb libgl1-mesa-dri</pre></div></li>
-    <li><b>Client:</b> unpack <code>WolfTV-&lt;version&gt;-linux-x86_64.tar.gz</code> to <code>/opt/wolftv</code>, copy <code>pak0.pk3 pak1.pk3 pak2.pk3</code> into <code>/opt/wolftv/etmain</code>, run <code>/opt/wolftv/wolftv-setup.sh --check</code>.</li>
-    <li><b>config.json</b> (from <code>config.example.linux.json</code>): <code>"et_path": "/opt/wolftv/wolftv.x86_64"</code>, <code>"et_exe_name": "wolftv.x86_64"</code>, <code>"obs_enabled": false</code>, <code>"resolution": "720p"</code>, and <code>+set s_initsound 0</code> in <code>et_args</code>.</li>
-    <li><b>Start:</b> <div class="code"><span class="lbl">Shell</span><button>Copy</button><pre>Xvfb :140 -screen 0 1280x720x24 -nolisten tcp &amp;
-DISPLAY=:140 SDL_AUDIODRIVER=dummy ./wolftv-agent config.json</pre></div>
-      As a systemd service: <code>Environment=DISPLAY=:140 SDL_AUDIODRIVER=dummy</code> in the agent's unit, Xvfb in its own unit.</li>
-    <li><b>Look at the picture:</b> <code>x11vnc -display :140 -localhost</code> and a VNC viewer through an SSH tunnel.</li>
+    <li><b>One command</b> — installs the packages (any distro: apt, dnf, zypper, pacman, …), the latest client, the game data, <code>config.json</code> and the services:
+      <div class="code"><span class="lbl">Shell</span><button>Copy</button><pre>curl -fsSLO https://github.com/wolffileseu/WolfTV_Agent/releases/latest/download/wolftv-agent
+chmod +x wolftv-agent &amp;&amp; ./wolftv-agent setup</pre></div>
+      It asks for the folder with <code>pak0.pk3 pak1.pk3 pak2.pk3</code> (copy them from an original ET install first) and your <b>Twitch stream key</b>, and prints the agent URL and token for the panel at the end.</li>
+    <li><b>Or Docker:</b> in <a href="https://github.com/wolffileseu/WolfTV_Agent/tree/main/deploy/docker"><code>deploy/docker</code></a> put the paks into <code>paks/</code>, set <code>TWITCH_STREAM_KEY</code> in <code>docker-compose.yml</code>, then
+      <div class="code"><span class="lbl">Shell</span><button>Copy</button><pre>docker compose up -d --build
+docker compose logs | grep token</pre></div></li>
+    <li><b>Panel:</b> enter the agent URL and token, open port 8788 for the panel's IP only, click <i>Start</i>.</li>
   </ol>
-  <p>The panel then shows <i>ET only — no OBS</i>. Software rendering costs CPU — fine for testing; for the real 24/7 stream use a PC with a graphics card and OBS.</p>
+  <div class="warn"><b>720p, not 1080p.</b> Without a graphics card the CPU draws every frame. Measured on 4 cores: 720p runs at 26–28 fps with the stream (about 3 cores, 800 MB RAM); 1080p only reaches 17 fps before encoding. For 1080p use a PC with a graphics card and OBS.</div>
+  <p>Agent updates and restarts keep ET and the stream running. To look at the picture: <code>x11vnc -display :140 -localhost</code> and a VNC viewer through an SSH tunnel.</p>
 </section>
 
 <!-- ============================================================ 4 -->
