@@ -199,6 +199,7 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
   <li><a href="#troubleshooting">Troubleshooting</a></li>
   <li><a href="#updates">Updates</a></li>
   <li><a href="#backup">Backup &amp; restore</a></li>
+  <li><a href="#cameras">Several cameras</a></li>
 </ol></aside>
 
 <main>
@@ -814,6 +815,25 @@ docker compose logs panel | grep admin</pre></div></li>
 php backup.php create
 php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
   <div class="warn"><b>Docker package before panel 1.8</b>Add the line <code>- ./backups:/var/www/html/data/panel-backups</code> under <code>volumes:</code> of the <code>panel</code> service (the current <code>docker-compose.yml</code> has it), then <code>docker compose build --pull &amp;&amp; docker compose up -d</code> — the new image also allows big uploads.</div>
+</section>
+
+<section id="cameras">
+  <h2><span class="n">⧉</span>Several cameras</h2>
+  <p class="lead">One panel can drive several cameras — each camera is its own agent with its own ET client: another PC, another Docker host, another Twitch channel. Every camera has its own rotation, events, viewer vote, overlay, chat page, statistics and Twitch channel; users, settings and backups are shared. Needs panel 1.9+ (agent 1.10.1+ for the preview of a camera that does not stream yet).</p>
+  <ol class="steps">
+    <li><b>Install the second camera</b> like the first one (<a href="#windows">Windows</a>, <a href="#linux">Linux</a> or <a href="#docker">Docker</a>). Note its <b>token</b>: the <code>token</code> in its <code>config.json</code>; Docker package: <code>docker compose exec wolftv cat /secrets/agent_token</code>.</li>
+    <li><b>Make it reachable from the panel:</b> port <code>8788</code> of that machine open for the panel's IP only (firewall). Docker package on another host: add <code>ports: ["8788:8788"]</code> to its <code>wolftv</code> service.</li>
+    <li><b>Panel → Settings → Cameras → Add a camera:</b> name, <code>http://&lt;host&gt;:8788</code>, token, Twitch channel (optional) → <i>Add camera</i>. The panel checks at once whether the agent answers.</li>
+    <li><b>Pick the camera</b> in the switcher at the top (PC: next to the menu, phone: below it). Every page now shows and drives that camera — set up its rotation, overlay and stream target like the first one.</li>
+  </ol>
+  <div class="tblw"><table>
+    <tr><th>Per camera</th><th></th></tr>
+    <tr><td>Watch page</td><td><code>watch.php?cam=2</code></td></tr>
+    <tr><td>OBS overlay</td><td>the URL on the <i>Overlay</i> page while camera 2 is picked (ends in <code>&amp;cam=2</code>)</td></tr>
+    <tr><td>Cron</td><td>nothing to add — the one <code>tick.php</code> line runs every camera</td></tr>
+    <tr><td>Backup</td><td>holds the settings of every camera's agent</td></tr>
+  </table></div>
+  <p>Camera 1 is always the agent of <i>Settings → Agent URL / token</i>. Deleting a camera removes its events, statistics and settings from the panel; the agent itself keeps running.</p>
 </section>
 
 </main>
