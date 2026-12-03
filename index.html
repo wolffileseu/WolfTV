@@ -518,7 +518,7 @@ chmod +x wolftv-agent &amp;&amp; sudo ./wolftv-agent setup</pre></div>
     <tr><td>Is it running?</td><td><code>systemctl status wolftv-agent</code></td></tr>
     <tr><td>Log</td><td><code>journalctl -u wolftv-agent -f</code> or <code>/opt/wolftv/agent/agent.log</code></td></tr>
     <tr><td>Restart the agent (ET and the stream keep running)</td><td><code>sudo systemctl restart wolftv-agent</code></td></tr>
-    <tr><td>Change the stream key</td><td>panel <i>Stop broadcast</i> → edit <code>stream_url</code> in <code>agent/config.json</code> → restart the agent → <i>Start</i></td></tr>
+    <tr><td>Change the stream key / stream to YouTube or Kick</td><td>panel <i>System → Stream target</i>: service, (server,) key → <i>Save target</i>. The stream switches over in a few seconds (agent 1.8+). Before 1.8: edit <code>stream_url</code> in <code>agent/config.json</code> and restart the agent.</td></tr>
     <tr><td>Look at the picture</td><td><code>x11vnc -display :140 -localhost</code> + a VNC viewer through an SSH tunnel</td></tr>
     <tr><td>Added a GPU / new client</td><td>run <code>sudo ./wolftv-agent setup</code> again — it keeps your config</td></tr>
   </table></div>
@@ -560,7 +560,7 @@ docker compose logs panel | grep admin</pre></div></li>
   <div class="tblw"><table>
     <tr><th>Setting</th><th>Where</th><th>Meaning</th></tr>
     <tr><td><code>WOLFTV_RESOLUTION</code></td><td>wolftv</td><td>start resolution; later in the panel (<a href="#gpu">Quality &amp; GPU</a>)</td></tr>
-    <tr><td><code>TWITCH_STREAM_KEY</code></td><td>wolftv</td><td>your stream key (first start)</td></tr>
+    <tr><td><code>TWITCH_STREAM_KEY</code></td><td>wolftv</td><td>your stream key (first start; can stay empty — set it later in the panel, <i>System → Stream target</i>, also YouTube / Kick)</td></tr>
     <tr><td><code>TWITCH_CHANNEL</code></td><td>panel</td><td>your channel name, for the player on the public watch page</td></tr>
     <tr><td><code>WOLFTV_ADMIN_USER</code>, <code>WOLFTV_ADMIN_PASSWORD</code></td><td>panel</td><td>first admin; an empty password is generated and printed once</td></tr>
     <tr><td><code>SECURE_COOKIES</code></td><td>panel</td><td><code>"1"</code> behind HTTPS</td></tr>
@@ -581,7 +581,7 @@ docker compose logs panel | grep admin</pre></div></li>
     <tr><td>Status</td><td><code>docker compose ps</code></td></tr>
     <tr><td>Logs</td><td><code>docker compose logs -f wolftv</code> · <code>docker compose logs -f panel</code></td></tr>
     <tr><td>Stop / start everything</td><td><code>docker compose down</code> · <code>docker compose up -d</code> (data stays)</td></tr>
-    <tr><td>Change the stream key</td><td>panel <i>Stop broadcast</i>, then<br><code>docker compose exec wolftv sed -i 's|"stream_url": "[^"]*"|"stream_url": "rtmp://live.twitch.tv/app/NEW_KEY"|' /data/agent/config.json</code><br><code>docker compose restart wolftv</code>, then <i>Start</i></td></tr>
+    <tr><td>Change the stream key / stream to YouTube or Kick</td><td>panel <i>System → Stream target</i>: service, (server,) key → <i>Save target</i>. The stream switches over in a few seconds; the panel's target wins over <code>TWITCH_STREAM_KEY</code>.</td></tr>
     <tr><td>Agent token (for a second panel)</td><td><code>docker compose exec wolftv cat /secrets/agent_token</code></td></tr>
     <tr><td>Delete everything incl. data</td><td><code>docker compose down -v</code> — careful, this removes the database and all settings</td></tr>
   </table></div>
