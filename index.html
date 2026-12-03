@@ -660,7 +660,7 @@ docker compose logs panel | grep admin</pre></div></li>
   </ol>
 
   <h3 id="twitch">Connect Twitch <span class="tag">optional</span></h3>
-  <p>For automatic stream titles, VOD markers and posting into the Twitch chat:</p>
+  <p>For automatic stream titles, VOD markers, automatic clips, the viewer count in the statistics and posting into the Twitch chat:</p>
   <ol class="steps">
     <li><b>Twitch app, once:</b> <a href="https://dev.twitch.tv/console/apps">dev.twitch.tv/console/apps</a> → <i>Register Your Application</i>, category <i>Broadcaster Suite</i>, OAuth Redirect URLs <code>https://your-panel/twitch-connect.php</code> (the System page shows the exact one) and <code>http://localhost:3000</code>. Copy the Client ID, create a Client Secret.</li>
     <li><b>Panel → System → Twitch:</b> paste both, <i>Save in the agent</i>.</li>
@@ -677,6 +677,14 @@ docker compose logs panel | grep admin</pre></div></li>
     <li><b>Moderation:</b> the Chat page lists what was sent, with bans. Everything said into the game is paced and stripped of <code>;</code> and <code>"</code>.</li>
   </ol>
   <div class="warn"><b>Server rules</b>The camera writes as a spectator on someone else's server. Ask the admins first and keep the pace slow.</div>
+
+  <h3 id="viewers">Clips, viewer vote, statistics <span class="tag">optional</span></h3>
+  <p>Needs agent 1.9+ and panel 1.7+. Connected before agent 1.9? Click <i>Connect with Twitch</i> once more — clips need the new permission <code>clips:edit</code>.</p>
+  <ol class="steps">
+    <li><b>Clips — Panel → Stats → Twitch clips:</b> <i>Make clips automatically</i>, from which moment (e.g. triple kill), at most one every few minutes, link in the Twitch chat. The agent clips only what the camera showed.</li>
+    <li><b>Viewer vote — Panel → Rotation → Viewer vote:</b> <i>Let the viewers vote</i>, how many minutes before the switch, how many choices. Viewers type <code>!vote 2</code> in the Twitch chat or click on the watch page; the stream switches to the winner. <i>Vote now</i> tries it out at once. Needs the chat bridge with a Twitch channel (above) and at least two other servers in the rotation pool.</li>
+    <li><b>Statistics — Panel → Stats:</b> filled by the cron once a minute; nothing to set up. Viewer numbers need a connected Twitch.</li>
+  </ol>
 </section>
 
 <!-- ============================================================ 5 -->
