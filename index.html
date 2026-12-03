@@ -213,6 +213,7 @@ figure.shot { margin: 18px 0; max-width: 900px; }
   <li><a href="#cameras">Several cameras</a></li>
   <li><a href="#angles">Camera angles</a></li>
   <li><a href="#ettv">TV servers (ETTV)</a></li>
+  <li><a href="#passwords">Servers with a password</a></li>
 </ol></aside>
 
 <main>
@@ -417,19 +418,22 @@ figure.shot { margin: 18px 0; max-width: 900px; }
   </ol>
 
   <h3 id="obs">3 · OBS and scenes</h3>
+  <p>OBS only shows and sends the picture: the agent switches the scenes, starts and stops the stream, sets the stream target and the resolution. You set OBS up once.</p>
   <ol class="steps">
-    <li><b>Tools → WebSocket Server Settings:</b> enable the server, port <code>4455</code>, enable authentication, set a password (<i>Show Connect Info</i> shows it). It goes into <code>obs_password</code>.</li>
-    <li><b>Settings → Stream:</b> service <i>Twitch</i>, paste your stream key. The agent starts the stream itself; you never press <i>Start Streaming</i>.</li>
-    <li><b>Settings → Video:</b> 1920×1080 (the panel can change it later under <i>Stream quality</i>).</li>
-    <li><b>Create three scenes</b> — names must match <code>scene_live</code>, <code>scene_replay</code>, <code>scene_standby</code>:</li>
+    <li><b>Tools → WebSocket Server Settings:</b> enable the server, port <code>4455</code>, enable authentication, set a password (<i>Show Connect Info</i> shows it). It goes into <code>obs_password</code>. The agent talks to OBS on <code>127.0.0.1</code> only — do not open 4455 in the firewall.</li>
+    <li><b>Settings → Stream:</b> nothing to do. Set the target later in the panel under <i>System → Stream target</i> (Twitch, YouTube, Kick or any RTMP server + stream key); the agent writes it into OBS, the key is never shown again. (Pasting the Twitch key here by hand works too — the panel's target replaces it once you save one.) The agent starts the stream itself; you never press <i>Start Streaming</i>.</li>
+    <li><b>Settings → Video:</b> 1920×1080 to begin with — the panel changes canvas, output size and ET's resolution together under <i>System → Stream quality</i>.</li>
+    <li><b>Create the scenes</b> — the names must match <code>scene_live</code>, <code>scene_replay</code>, <code>scene_standby</code> (and <code>scene_angles</code> for camera angles):</li>
   </ol>
   <div class="tblw"><table>
     <tr><th>Scene</th><th>Sources</th></tr>
-    <tr><td><code>Live</code></td><td><i>Window Capture</i> of the window titled <code>WolfTV-1</code> · <i>Audio Input Capture</i> of <code>CABLE Output</code> (name the source <code>CABLE Output</code>) · <i>Browser</i> source with the panel overlay (<a href="#overlay">later</a>)</td></tr>
-    <tr><td><code>Replay</code></td><td><i>Window Capture</i> of <code>WolfTV-Replay</code> (the second client that plays demos) · optionally a "REPLAY" graphic</td></tr>
+    <tr><td><code>Live</code></td><td><i>Window Capture</i> of the window titled <code>WolfTV-1</code> · <i>Audio Input Capture</i> of <code>CABLE Output</code> (name the source <code>CABLE Output</code> = <code>audio_input</code>) · <i>Browser</i> source with the panel overlay (<a href="#overlay">later</a>) on top</td></tr>
+    <tr><td><code>Replay</code></td><td><i>Window Capture</i> of <code>WolfTV-Replay</code> (the second client that plays demos) · the same <code>CABLE Output</code> source (<i>Add Existing</i>) · optionally a "REPLAY" graphic</td></tr>
     <tr><td><code>Standby</code></td><td>whatever should be on air while no server is shown — an image, a loop, the logo</td></tr>
+    <tr><td><code>Live 2</code> · <code>Live 3</code> · <code>Live 4</code> <span class="tag">only for camera angles</span></td><td>one scene per extra camera: <i>Window Capture</i> of <code>WolfTV-A2</code>, <code>WolfTV-A3</code>, <code>WolfTV-A4</code> (same size and filters as in <code>Live</code>) · the <b>same</b> <code>CABLE Output</code> source and the overlay browser source (<i>Add Existing</i>) — only angle 1 makes sound, so without it a cut to angle 2 would be silent. See <a href="#angles">Camera angles</a>.</td></tr>
   </table></div>
-  <div class="tip"><b>Create the window captures while the clients run</b>Start the agent once (next step), let it launch ET, then pick the <code>WolfTV-1</code> window in OBS. Capture method <i>Windows 10 (1903 and up)</i> if the picture stays black.</div>
+  <div class="tip"><b>Create the window captures while the clients run</b>Start the agent once (next step), let it launch ET, then pick the <code>WolfTV-1</code> window in OBS. The <code>WolfTV-A2</code>… windows exist once you set <i>Angles → Cameras</i> to 2–4 in the panel. Capture method <i>Windows 10 (1903 and up)</i> if the picture stays black. The windows have the same titles on every server — game servers, <a href="#passwords">password-protected servers</a> and TV servers (<a href="#ettv">ETTV</a>) need nothing extra in OBS.</div>
+  <div class="note"><b>Picture in picture comes by itself</b>With camera angles the agent shows a second camera small in a corner (panel: <i>Angles → Picture in picture</i>): it adds the window capture of that angle (e.g. <code>WolfTV-A2</code> from <code>Live 2</code>) to the scene on air, sizes it, puts it below the overlay and switches it on and off. You do not build it in OBS — just leave the extra item the agent adds to your scenes.</div>
 
   <h3 id="agent-install">4 · Agent</h3>
   <ol class="steps">
@@ -465,6 +469,7 @@ figure.shot { margin: 18px 0; max-width: 900px; }
   <span class="k">"scene_live"</span>: <span class="s">"Live"</span>,
   <span class="k">"scene_replay"</span>: <span class="s">"Replay"</span>,
   <span class="k">"scene_standby"</span>: <span class="s">"Standby"</span>,
+  <span class="k">"scene_angles"</span>: [<span class="s">"Live 2"</span>, <span class="s">"Live 3"</span>, <span class="s">"Live 4"</span>],
   <span class="k">"audio_input"</span>: <span class="s">"CABLE Output"</span>,
 
   <span class="k">"replay_enabled"</span>: <span class="k">true</span>,
@@ -478,7 +483,7 @@ figure.shot { margin: 18px 0; max-width: 900px; }
     <tr><td><code>fs_homepath</code></td><td>a separate folder for the stream's downloaded maps, configs and demos.</td></tr>
     <tr><td><code>cl_wtvPort</code> / <code>pipe_addr</code></td><td>the same port twice (<code>8790</code>). <code>replay_pipe_addr</code> uses another one (<code>8791</code>).</td></tr>
     <tr><td><code>cl_wtvTitle</code></td><td>the window title OBS captures in <code>Live</code>; the replay window is <code>WolfTV-Replay</code>.</td></tr>
-    <tr><td><code>obs_password</code>, scene names</td><td>exactly as in OBS (case matters). <code>obs_path</code> lets the agent start OBS; leave empty if you start it yourself.</td></tr>
+    <tr><td><code>obs_password</code>, scene names</td><td>exactly as in OBS (case matters); <code>scene_angles</code> only matters with camera angles. <code>obs_path</code> lets the agent start OBS; leave empty if you start it yourself.</td></tr>
     <tr><td><code>replay_demo_dir</code></td><td>must equal the client's <code>cl_wtvDemoPath</code> (default <code>wtvdemos</code>). <code>replay_enabled: false</code> runs without replays.</td></tr>
   </table></div>
   <p>Extras (Discord alerts, self-update mode, Twitch titles, map cleanup) are in the <a href="https://github.com/wolffileseu/WolfTV_Agent#configuration">agent README</a>.</p>
@@ -489,7 +494,7 @@ figure.shot { margin: 18px 0; max-width: 900px; }
   <p>Allow port 8788 <b>only from the web server</b> (replace the IP):</p>
   <div class="code"><span class="lbl">PowerShell (as administrator)</span><button>Copy</button><pre>New-NetFirewallRule -DisplayName "WolfTV Agent" -Direction Inbound -Protocol TCP `
   -LocalPort 8788 -RemoteAddress 203.0.113.10 -Action Allow</pre></div>
-  <div class="warn"><b>Never expose 8788 to the whole internet</b>If the panel is on another network, prefer a VPN (WireGuard, Tailscale). A router port forward must be limited to the web server's address. Ports 8790/8791 (ET) and 4455 (OBS) stay on <code>127.0.0.1</code>.</div>
+  <div class="warn"><b>Never expose 8788 to the whole internet</b>The agent speaks plain HTTP, so the token travels unencrypted. If the panel is on another network, prefer a VPN (WireGuard, Tailscale) or put a TLS reverse proxy in front. A router port forward must be limited to the web server's address. Ports 8790/8791 (ET), 8800–8802 (camera angles) and 4455 (OBS) stay on <code>127.0.0.1</code>.</div>
   <p>Test from the web server: <code>curl -H "Authorization: Bearer YOUR_TOKEN" http://STREAM_PC_IP:8788/status</code> — JSON = good, <code>401</code> = wrong token, timeout = firewall or IP.</p>
 
   <h3 id="autostart">7 · Autostart</h3>
@@ -692,9 +697,9 @@ docker compose logs panel | grep admin</pre></div></li>
   <p><b>Linux server and Docker</b> (and Windows without OBS): the agent draws the overlay itself — server name and map top left, the followed player bottom left, the logo top right; while ET switches servers a standby picture with the logo is on air instead of a black or loading screen, and replays are cut in and out automatically. Switch text and logo on or off under <i>System → Stream quality</i>. Own pictures: put <code>logo.png</code> and/or <code>standby.png</code> next to the agent's <code>config.json</code> (Linux: <code>/opt/wolftv/agent/</code>, Docker: <code>docker compose cp logo.png wolftv:/data/agent/</code>), then switch the logo off and on once.</p>
   <p><b>Windows with OBS</b> uses the panel's styled overlay as a browser source:</p>
   <ol class="steps">
-    <li><b>Panel → Overlay:</b> position, colours, what to show; optionally an access token.</li>
-    <li><b>Copy the overlay URL</b> (<code>https://your-panel/overlay.php?token=…</code>).</li>
-    <li><b>OBS → scene <code>Live</code> → <i>Browser</i> source</b> with that URL, size = stream resolution, above the window capture.</li>
+    <li><b>Panel → Overlay:</b> position, colours, what to show — and set an <b>access token</b>: without one anybody who knows the address can load the overlay.</li>
+    <li><b>Copy the overlay URL</b> (<code>https://your-panel/overlay.php?token=…</code>; with several cameras it carries <code>&amp;cam=N</code>).</li>
+    <li><b>OBS → scene <code>Live</code> → <i>Browser</i> source</b> with that URL, size = stream resolution, above the window capture. Add the same source to <code>Live 2</code>…<code>Live 4</code> if you use camera angles (<i>Add Existing</i>).</li>
   </ol>
 
   <h3 id="twitch">Connect Twitch <span class="tag">optional</span></h3>
@@ -875,8 +880,8 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
   <p class="lead">One broadcast, up to four cameras on the <b>same server</b>: next to its live ET the agent starts more WolfTV clients as spectators, each following another player, and cuts between them — a hard cut to a camera that is already on the action, plus picture in picture. Needs agent 1.11+ and panel 1.11+. (<a href="#cameras">Several cameras</a> above are separate broadcasts.)</p>
   <ol class="steps">
     <li><b>Panel → Show → Angles:</b> <i>Cameras</i> 2, 3 or 4 (admin), tick <i>Director cuts between the angles</i> → <i>Save</i>. Within a few seconds the agent starts the extra clients (<code>WolfTV-A2</code>, <code>WolfTV-A3</code>, …) on the server on air; the multiview shows each of them.</li>
-    <li><b>With OBS:</b> add one scene per angle — <code>Live 2</code>, <code>Live 3</code>, <code>Live 4</code> — each with a <i>Window Capture</i> of the window <code>WolfTV-A2</code>, <code>WolfTV-A3</code>, <code>WolfTV-A4</code> (same size and filters as in <code>Live</code>, add your overlay too). Other scene names: <code>scene_angles</code> in <code>config.json</code>.</li>
-    <li><b>Without OBS</b> (Linux / Docker, the agent streams itself): nothing to set up — the agent moves the window on air onto the picture it records. Picture in picture (<i>Picture in picture</i>, corner, size) works only here.</li>
+    <li><b>With OBS:</b> add one scene per angle — <code>Live 2</code>, <code>Live 3</code>, <code>Live 4</code> — each with a <i>Window Capture</i> of the window <code>WolfTV-A2</code>, <code>WolfTV-A3</code>, <code>WolfTV-A4</code> (same size and filters as in <code>Live</code>) plus the <code>CABLE Output</code> sound source and your overlay (<i>Add Existing</i> — only angle 1 has sound). Picture in picture is put into the scene on air by the agent (agent 1.12+). Other scene names: <code>scene_angles</code> in <code>config.json</code>.</li>
+    <li><b>Without OBS</b> (Linux / Docker, the agent streams itself): nothing to set up — the agent moves the window on air onto the picture it records and draws the picture in picture itself.</li>
   </ol>
   <figure class="shot"><a href="assets/shots/angles.webp"><img src="assets/shots/angles.webp" alt="Panel: Angles page — three cameras, angle 3 on air, angle 2 as picture in picture" loading="lazy" width="1600" height="1000"></a>
     <figcaption>Show → Angles: every camera small, <i>On air</i> cuts, <i>PiP</i> shows one small in the corner</figcaption></figure>
@@ -896,8 +901,8 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
   <p class="lead">ET:Legacy servers can pass a match on to a <b>TV server</b>: the TV server joins the game server as one single slot and gets the whole game; WolfTV then joins the TV server instead. The cameras and all <a href="#angles">camera angles</a> work there like on a normal server and take no player slots on the game server. Needs WolfTV client 1.5+ and ET:Legacy on both servers.</p>
   <ol class="steps">
     <li><b>Game server</b> (its admin, <code>server.cfg</code>): <code>set sv_etltv_maxslaves 1</code> and <code>set sv_etltv_password "secret"</code>.</li>
-    <li><b>TV server</b>: an ET:Legacy dedicated server with the <code>legacy</code> mod (it brings <code>tvgame.mp.*</code>), started with <code>+set net_port 27961 +set fs_game legacy +tv connect &lt;gameserver:port&gt; secret</code>.</li>
-    <li><b>Panel:</b> <i>Control → Manual switch</i> with the TV server's <code>ip:port</code>, or an <i>Event</i> for a match. (The automatic rotation picks from the wolffiles.eu server list; a TV server is only in it if it is listed there.)</li>
+    <li><b>TV server</b>: an ET:Legacy dedicated server with the <code>legacy</code> mod (it brings <code>tvgame.mp.*</code>), started with <code>+set net_port 27961 +set fs_game legacy +tv connect &lt;gameserver:port&gt; secret</code>. If the game server has a join password (<code>g_password</code>), add it as third word: <code>+tv connect &lt;gameserver:port&gt; secret gamepassword</code>.</li>
+    <li><b>Panel:</b> <i>Control → Manual switch</i> with the TV server's <code>ip:port</code>, or an <i>Event</i> for a match — with a password in the password field if the TV server has one (<code>g_password</code> on the TV server = viewer password). (The automatic rotation picks from the wolffiles.eu server list; a TV server is only in it if it is listed there.)</li>
   </ol>
   <div class="tblw"><table>
     <tr><th>Good to know</th><th></th></tr>
@@ -905,6 +910,19 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <tr><td>Chat</td><td>the players' chat reaches the panel and Twitch; what the watch page or Twitch <code>!say</code> sends goes only to the TV server, not to the players</td></tr>
     <tr><td>Server lists</td><td>a TV server lists its spectators (the cameras), not the players</td></tr>
     <tr><td>Mods</td><td>tested with the <code>legacy</code> mod; game servers with other mods are untested</td></tr>
+  </table></div>
+
+  <h3 id="passwords">Servers with a password</h3>
+  <p>Game servers and TV servers with a password work like any other server (agent 1.12+, panel 1.12+):</p>
+  <ol class="steps">
+    <li><b>Panel → Rotation → Server passwords:</b> address + password → <i>Store</i>. Or type the password into the password field of <i>Control → Manual switch</i> or of a new event — it is stored for that address as well.</li>
+    <li><b>That's it:</b> every switch to that address — manual, event, rotation, viewer vote — sends the password along; the live camera and all angles join with it. The rotation also takes a locked server from the server list once its password is stored.</li>
+  </ol>
+  <div class="tblw"><table>
+    <tr><th>Good to know</th><th></th></tr>
+    <tr><td>Safety</td><td>a stored password is never shown again (<i>Remove</i> forgets it); the agent hands it to ET through its local pipe, not on the command line, so other users of the PC cannot read it in the process list</td></tr>
+    <tr><td>Characters</td><td>up to 64, letters, digits and signs — without <code>"</code>, <code>;</code> and <code>\</code></td></tr>
+    <tr><td>Wrong password</td><td>the camera stays <i>disconnected</i> and keeps retrying — store the right one and switch again</td></tr>
   </table></div>
 </section>
 
