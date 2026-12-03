@@ -177,6 +177,7 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
   <li class="sub"><a href="#cron">Cron</a></li>
   <li class="sub"><a href="#overlay">Overlay in OBS</a></li>
   <li class="sub"><a href="#first">First broadcast</a></li>
+  <li class="sub"><a href="#chat">Chat bridge</a></li>
   <li><a href="#check">5 · Checklist</a></li>
   <li><a href="#troubleshooting">Troubleshooting</a></li>
   <li><a href="#updates">Updates</a></li>
@@ -481,6 +482,16 @@ Get-Process wolftv-agent</pre></div></li>
     <li><b>Live feed / Players / Director</b> show what the camera sees; <i>Follow</i> pins a player. <b>Replay</b> airs a highlight from the recorded demos.</li>
     <li><b>Users:</b> under <i>Settings</i> add operators (can drive the stream) and viewers (read only).</li>
   </ol>
+
+  <h3 id="chat">Chat bridge <span class="tag">optional</span></h3>
+  <p>Viewers see the in-game chat next to the stream and can write into the game; Twitch users can too, with <code>!say</code>. Needs WolfTV client 1.4+, agent 1.3+ and panel 1.3+.</p>
+  <ol class="steps">
+    <li><b>Panel → Chat:</b> tick <i>Bridge on</i>, set the Twitch channel and who may use <code>!say</code> (nobody, moderators, VIPs, subscribers or everyone), the cooldowns and blocked words. <i>Save</i> — the agent applies it at once.</li>
+    <li><b>Public page:</b> <code>https://your-panel/watch.php</code> shows the stream and the merged chat (game, web, Twitch). Visitors pick a name; their messages appear in the game as <code>[Web] name: text</code>. The login page links to it.</li>
+    <li><b>Game chat into Twitch</b> (optional): tick <i>Post the game chat into the Twitch chat</i>. The agent's Twitch token then needs the scopes <code>chat:read chat:edit</code> — authorize once more with <code>scope=channel:manage:broadcast+chat:read+chat:edit</code> (see the <a href="https://github.com/wolffileseu/WolfTV_Agent#twitch-integration">agent README</a>). Without them the agent reads the Twitch chat anonymously: <code>!say</code> works, posting does not.</li>
+    <li><b>Moderation:</b> the Chat page lists what web visitors sent, with <i>Ban name</i> / <i>Ban sender</i>. The agent paces everything said into the game (default one message every 2.5 s) and strips <code>;</code> and <code>"</code>, so no one can run console commands through the camera.</li>
+  </ol>
+  <div class="warn"><b>Server rules</b>The camera writes as a spectator on someone else's server. Ask the server admins before turning the bridge on, and keep the pace slow — some servers mute or kick chatty spectators.</div>
 </section>
 
 <!-- ============================================================ 5 -->
@@ -498,6 +509,7 @@ Get-Process wolftv-agent</pre></div></li>
     <li data-k="c8"><span class="box"></span><span>Panel installer finished, all tests green, <code>install/</code> deleted.</span></li>
     <li data-k="c9"><span class="box"></span><span>Cron runs <code>tick.php</code> every minute (Control page shows a recent tick).</span></li>
     <li data-k="c10"><span class="box"></span><span>Overlay browser source added to the <code>Live</code> scene.</span></li>
+    <li data-k="c12"><span class="box"></span><span>Optional: chat bridge on (Panel → Chat), <code>watch.php</code> shows stream and chat.</span></li>
     <li data-k="c11"><span class="box"></span><span>Control → Start: ET connects, OBS switches to <code>Live</code>, the stream is live on Twitch.</span></li>
   </ul>
 </section>
@@ -555,6 +567,12 @@ Get-Process wolftv-agent</pre></div></li>
   </div></details>
   <details class="fix"><summary>Game crashes right after joining a server with an old mod</summary><div class="body">
     <p>Some very old mods (built for ET 2.60b) refuse the ET:Legacy 2.86 engine. Remove those servers from the rotation; the agent's watchdog restarts ET and the rotation moves on.</p>
+  </div></details>
+  <details class="fix"><summary>Chat: nothing from the game shows up / "agent too old for chat"</summary><div class="body">
+    <p>Game chat needs the WolfTV client 1.4+ (its hello lists the cap <code>chat</code> — see the agent log) and agent 1.3+. Team chat is never shown on the public page. Web messages answer <i>the camera is not on a server right now</i> while ET is connecting or between servers.</p>
+  </div></details>
+  <details class="fix"><summary>Chat: Twitch shows "read only"</summary><div class="body">
+    <p>The agent joined the Twitch chat anonymously because <code>twitch_enabled</code> is off or its token lacks <code>chat:read chat:edit</code>. Reading and <code>!say</code> work; to post the game chat into Twitch, authorize the token again with those scopes and restart the agent.</p>
   </div></details>
   <details class="fix"><summary>Something hung — what does the agent do?</summary><div class="body">
     <p>If ET stops answering, the agent kills and relaunches it. If the agent itself stalls, it writes <code>hang-&lt;time&gt;.log</code> and exits; the autostart task restarts it and it re-attaches to the running ET. Crashes leave <code>crash-&lt;time&gt;.log</code> next to the agent. With <code>alert_webhook_url</code> set, every incident and its recovery is posted to Discord.</p>
