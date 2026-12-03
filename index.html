@@ -201,6 +201,7 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
   <li><a href="#backup">Backup &amp; restore</a></li>
   <li><a href="#cameras">Several cameras</a></li>
   <li><a href="#angles">Camera angles</a></li>
+  <li><a href="#ettv">TV servers (ETTV)</a></li>
 </ol></aside>
 
 <main>
@@ -853,6 +854,23 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <tr><td>Ports</td><td>pipes <code>8800</code>–<code>8802</code> on <code>127.0.0.1</code> (<code>angle_pipe_base</code>), nothing to open</td></tr>
     <tr><td>Files</td><td>WolfTV client 1.5+: the angles use the live ET folder, each with its own key file (<code>etmain/etkey-a2</code> …) — no extra disk space. Older clients: own folders <code>angles/a2</code> … next to <code>config.json</code> (mods linked, can be deleted after the client update)</td></tr>
     <tr><td>Windows without OBS</td><td>not supported — use OBS</td></tr>
+  </table></div>
+</section>
+
+<section id="ettv">
+  <h2><span class="n">📡</span>TV servers (ETTV)</h2>
+  <p class="lead">ET:Legacy servers can pass a match on to a <b>TV server</b>: the TV server joins the game server as one single slot and gets the whole game; WolfTV then joins the TV server instead. The cameras and all <a href="#angles">camera angles</a> work there like on a normal server and take no player slots on the game server. Needs WolfTV client 1.5+ and ET:Legacy on both servers.</p>
+  <ol class="steps">
+    <li><b>Game server</b> (its admin, <code>server.cfg</code>): <code>set sv_etltv_maxslaves 1</code> and <code>set sv_etltv_password "secret"</code>.</li>
+    <li><b>TV server</b>: an ET:Legacy dedicated server with the <code>legacy</code> mod (it brings <code>tvgame.mp.*</code>), started with <code>+set net_port 27961 +set fs_game legacy +tv connect &lt;gameserver:port&gt; secret</code>.</li>
+    <li><b>Panel:</b> <i>Control → Manual switch</i> with the TV server's <code>ip:port</code>, or an <i>Event</i> for a match. (The automatic rotation picks from the wolffiles.eu server list; a TV server is only in it if it is listed there.)</li>
+  </ol>
+  <div class="tblw"><table>
+    <tr><th>Good to know</th><th></th></tr>
+    <tr><td>Picture</td><td>the TV server shows its own HUD (both teams, player panels)</td></tr>
+    <tr><td>Chat</td><td>the players' chat reaches the panel and Twitch; what the watch page or Twitch <code>!say</code> sends goes only to the TV server, not to the players</td></tr>
+    <tr><td>Server lists</td><td>a TV server lists its spectators (the cameras), not the players</td></tr>
+    <tr><td>Mods</td><td>tested with the <code>legacy</code> mod; game servers with other mods are untested</td></tr>
   </table></div>
 </section>
 
