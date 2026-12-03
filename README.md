@@ -17,7 +17,7 @@ A 24/7 Wolfenstein: Enemy Territory broadcast on Twitch, made of three parts:
 
 ## 📖 Installation guide
 
-**→ [wolffileseu.github.io/WolfTV](https://wolffileseu.github.io/WolfTV/)**
+**→ [wolffileseu.github.io/WolfTV](https://wolffileseu.github.io/WolfTV/)** (English) · **[Deutsch](https://wolffileseu.github.io/WolfTV/de/)**
 
 Step by step: overview, stream PC (client, OBS, obs-websocket, scenes), agent
 (`config.json`, token, firewall, autostart), web panel (upload, installer,

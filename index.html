@@ -6,6 +6,8 @@
 <title>WolfTV — Installation guide</title>
 <meta name="description" content="Set up WolfTV: a 24/7 Wolfenstein: Enemy Territory broadcast with the WolfTV client, the WolfTV agent, OBS and the WolfTV panel.">
 <link rel="icon" href="favicon.ico">
+<link rel="alternate" hreflang="en" href="https://wolffileseu.github.io/WolfTV/">
+<link rel="alternate" hreflang="de" href="https://wolffileseu.github.io/WolfTV/de/">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
 <meta property="og:title" content="WolfTV — Installation guide">
 <meta property="og:image" content="assets/logo.png">
@@ -32,6 +34,9 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 .top nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
 .top nav a { border: 0; color: var(--dim); font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 6px; }
 .top nav a:hover, .top nav a.on { color: var(--ink); background: var(--card); }
+.top .lang { margin-left: 8px; border: 1px solid var(--line); color: var(--dim); font-size: 13px; font-weight: 700; padding: 4px 9px; border-radius: 6px; white-space: nowrap; }
+.top .lang:hover { color: var(--ink); border-color: var(--dim); }
+.top .lang b { color: var(--ink); }
 
 /* hero */
 .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
@@ -122,6 +127,7 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
   aside { display: none; }
   .grid3 { grid-template-columns: 1fr; }
   .top nav { display: none; }
+  .top .lang { margin-left: auto; }
 }
 @media print {
   .top, aside, .code button { display: none; }
@@ -160,6 +166,7 @@ figure.shot { margin: 18px 0; max-width: 900px; }
     <a href="#use">Use</a>
     <a href="#troubleshooting">Help</a>
   </nav>
+  <a class="lang" href="de/" hreflang="de" lang="de" title="Deutsche Version"><b>EN</b> · DE</a>
 </div></header>
 
 <div class="hero"><div class="in">
@@ -940,6 +947,10 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
 </footer>
 
 <script>
+// language switch keeps the section (#anchor)
+document.querySelectorAll('.top .lang').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault(); location.href = a.getAttribute('href') + location.hash;
+}));
 // copy buttons
 document.querySelectorAll('.code button').forEach(b => b.addEventListener('click', () => {
   const t = b.parentElement.querySelector('pre').innerText;

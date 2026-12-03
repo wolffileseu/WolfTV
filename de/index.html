@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WolfTV — Installationsanleitung</title>
+<meta name="description" content="WolfTV einrichten: eine 24/7-Übertragung von Wolfenstein: Enemy Territory mit dem WolfTV-Client, dem WolfTV-Agent, OBS und dem WolfTV-Panel.">
+<link rel="icon" href="../favicon.ico">
+<link rel="alternate" hreflang="en" href="https://wolffileseu.github.io/WolfTV/">
+<link rel="alternate" hreflang="de" href="https://wolffileseu.github.io/WolfTV/de/">
+<link rel="apple-touch-icon" href="../assets/icon-180.png">
+<meta property="og:title" content="WolfTV — Installationsanleitung">
+<meta property="og:image" content="../assets/logo.png">
+<style>
+:root {
+  --bg: #0b0d11; --bg2: #11151c; --card: #151a22; --line: #252c38;
+  --ink: #ece5d6; --dim: #9a9387; --brand: #e3261c; --brand2: #ff4a3d;
+  --ok: #3fb86f; --warn: #e5a83b; --code: #0d1016;
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--brand2); text-decoration: none; border-bottom: 1px solid rgba(255,74,61,.35); }
+a:hover { border-bottom-color: var(--brand2); }
+code { font-family: var(--mono); font-size: .88em; background: var(--code); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--bg2); }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 10; background: rgba(11,13,17,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top .in { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 22px; padding: 10px 20px; }
+.top img { height: 34px; display: block; }
+.top a.logo { border: 0; }
+.top nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+.top nav a { border: 0; color: var(--dim); font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 6px; }
+.top nav a:hover, .top nav a.on { color: var(--ink); background: var(--card); }
+.top .lang { margin-left: 8px; border: 1px solid var(--line); color: var(--dim); font-size: 13px; font-weight: 700; padding: 4px 9px; border-radius: 6px; white-space: nowrap; }
+.top .lang:hover { color: var(--ink); border-color: var(--dim); }
+.top .lang b { color: var(--ink); }
+
+/* hero */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(11,13,17,.55), var(--bg) 92%), url(../assets/login-bg.jpg) center/cover; }
+.hero .in { max-width: 1180px; margin: 0 auto; padding: 70px 20px 56px; }
+.hero img { width: min(380px, 80%); display: block; margin-bottom: 18px; }
+.hero h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; }
+.hero p { max-width: 720px; color: #cfc8ba; margin: 0 0 22px; font-size: 17px; }
+.btn { display: inline-block; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 600; font-size: 14px; padding: 9px 15px; border-radius: 8px; margin: 0 6px 8px 0; }
+.btn:hover { border-color: var(--brand); }
+.btn.red { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.red:hover { background: var(--brand2); }
+
+/* layout */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 230px 1fr; gap: 44px; }
+aside { position: sticky; top: 76px; align-self: start; padding: 34px 0; font-size: 14px; }
+aside ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+aside li { margin: 2px 0; }
+aside a { border: 0; color: var(--dim); display: block; padding: 4px 10px; border-left: 2px solid var(--line); }
+aside a:hover { color: var(--ink); }
+aside a.on { color: var(--ink); border-left-color: var(--brand); }
+aside .sub a { padding-left: 22px; font-size: 13px; }
+main { padding: 34px 0 80px; min-width: 0; }
+section { margin-bottom: 64px; }
+h2 { font-size: 28px; margin: 0 0 6px; display: flex; align-items: center; gap: 12px; }
+h2 .n { flex: none; width: 36px; height: 36px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 18px; }
+h2 + .lead { color: var(--dim); margin: 0 0 24px; }
+h3 { font-size: 19px; margin: 34px 0 10px; }
+h3 .tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-left: 8px; vertical-align: 3px; }
+
+/* steps */
+ol.steps { list-style: none; counter-reset: st; padding: 0; margin: 14px 0; }
+ol.steps > li { counter-increment: st; position: relative; padding: 0 0 18px 46px; border-left: 2px solid var(--line); margin-left: 15px; }
+ol.steps > li:last-child { border-left-color: transparent; }
+ol.steps > li::before { content: counter(st); position: absolute; left: -16px; top: -2px; width: 30px; height: 30px; border-radius: 50%; background: var(--bg); border: 2px solid var(--brand); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+ol.steps > li > b:first-child { color: #fff; }
+
+/* code blocks */
+.code { position: relative; margin: 10px 0 14px; }
+.code pre { margin: 0; background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font: 13.5px/1.55 var(--mono); color: #d8d2c4; }
+.code .lbl { position: absolute; top: -9px; left: 12px; background: var(--bg); color: var(--dim); font: 600 11px var(--mono); padding: 0 6px; letter-spacing: .04em; }
+.code button { position: absolute; top: 8px; right: 8px; background: var(--card); color: var(--dim); border: 1px solid var(--line); border-radius: 6px; font: 600 12px system-ui; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.code:hover button, .code button:focus { opacity: 1; }
+.code button.done { color: var(--ok); border-color: var(--ok); }
+.c { color: #6f7a8a; } .k { color: #ff8a7a; } .s { color: #e8c37a; }
+
+/* callouts, cards, tables */
+.note, .warn, .tip { border: 1px solid var(--line); border-left-width: 4px; border-radius: 8px; padding: 12px 16px; margin: 16px 0; background: var(--bg2); }
+.note { border-left-color: #5b8def; } .warn { border-left-color: var(--warn); } .tip { border-left-color: var(--ok); }
+.note > b:first-child, .warn > b:first-child, .tip > b:first-child { display: block; margin-bottom: 2px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card h4 { margin: 0 0 4px; font-size: 16px; }
+.card p { margin: 0 0 10px; color: var(--dim); font-size: 14px; }
+.card .where { font: 600 11px var(--mono); color: var(--brand2); letter-spacing: .05em; text-transform: uppercase; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 14.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.tblw { overflow-x: auto; }
+
+/* diagram */
+.diagram { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 18px 0 8px; }
+.diagram svg { width: 100%; height: auto; display: block; }
+.diagram text { font-family: system-ui, sans-serif; }
+
+/* checklist */
+.check { list-style: none; padding: 0; margin: 12px 0; }
+.check li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; background: var(--bg2); cursor: pointer; user-select: none; }
+.check li .box { flex: none; width: 20px; height: 20px; border: 2px solid var(--dim); border-radius: 5px; margin-top: 3px; display: grid; place-items: center; font-size: 13px; color: #fff; }
+.check li.done { opacity: .6; }
+.check li.done .box { background: var(--ok); border-color: var(--ok); }
+.check li.done .box::after { content: "✓"; }
+.progress { font: 600 13px var(--mono); color: var(--dim); }
+
+/* troubleshooting */
+details.fix { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: var(--bg2); }
+details.fix summary { cursor: pointer; padding: 11px 14px; font-weight: 600; list-style: none; display: flex; gap: 10px; }
+details.fix summary::before { content: "▸"; color: var(--brand2); transition: transform .15s; }
+details.fix[open] summary::before { transform: rotate(90deg); }
+details.fix summary code { font-weight: 500; }
+details.fix .body { padding: 0 16px 6px 34px; }
+
+footer { border-top: 1px solid var(--line); padding: 28px 20px 40px; text-align: center; color: var(--dim); font-size: 13px; }
+footer img { height: 30px; display: block; margin: 0 auto 10px; }
+
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: 1fr; gap: 0; }
+  aside { display: none; }
+  .grid3 { grid-template-columns: 1fr; }
+  .top nav { display: none; }
+  .top .lang { margin-left: auto; }
+}
+@media print {
+  .top, aside, .code button { display: none; }
+  body { background: #fff; color: #000; }
+  .wrap { display: block; }
+}
+.paths a.card.path { display: block; border: 1px solid var(--line); color: var(--ink); transition: border-color .15s, transform .15s; }
+.paths a.card.path:hover { border-color: var(--brand); transform: translateY(-2px); }
+.paths .go { font-weight: 700; font-size: 14px; color: var(--brand2); }
+.pathsel { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 14px; }
+.pathsel button { background: var(--card); color: var(--dim); border: 1px solid var(--line); border-radius: 8px; padding: 7px 13px; font: 600 14px system-ui; cursor: pointer; }
+.pathsel button.on { color: #fff; background: var(--brand); border-color: var(--brand); }
+.check li.hide { display: none; }
+/* screenshots */
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 18px 0; }
+.shots figure, figure.shot { margin: 0; }
+.shots a, figure.shot a { display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg2); }
+.shots img, figure.shot img { display: block; width: 100%; height: auto; }
+.shots a:hover, figure.shot a:hover { border-color: var(--brand); }
+.shots figcaption, figure.shot figcaption { color: var(--dim); font-size: 14px; margin-top: 6px; }
+.shots figure.phone a { background: var(--bg); }
+.shots figure.phone img { width: auto; max-width: 100%; max-height: 420px; margin: 0 auto; }
+figure.shot { margin: 18px 0; max-width: 900px; }
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <a class="logo" href="#"><img src="../assets/badge.png" alt="WolfTV"></a>
+  <nav>
+    <a href="#choose">Auswahl</a>
+    <a href="#windows">Windows</a>
+    <a href="#linux">Linux</a>
+    <a href="#docker">Docker</a>
+    <a href="#panel">Panel</a>
+    <a href="#use">Bedienung</a>
+    <a href="#troubleshooting">Hilfe</a>
+  </nav>
+  <a class="lang" href="../" hreflang="en" lang="en" title="English version">EN · <b>DE</b></a>
+</div></header>
+
+<div class="hero"><div class="in">
+  <img src="../assets/logo.png" alt="WolfTV">
+  <h1>Installationsanleitung</h1>
+  <p>WolfTV sendet rund um die Uhr Wolfenstein: Enemy Territory auf Twitch: Ein Kamera-Client schaut als Zuschauer
+     auf Live-Servern zu, ein Agent führt Regie und streamt das Bild, und ein Web-Panel sagt dem Agent, welchen Server er zeigen soll.
+     Es gibt drei Wege zur Installation – auf einem Windows-PC mit OBS, auf einem Linux-Server oder als ein Docker-Paket.</p>
+  <a class="btn red" href="#choose">Welcher Weg passt zu mir?</a>
+  <a class="btn" href="#windows">Windows</a>
+  <a class="btn" href="#linux">Linux-Server</a>
+  <a class="btn" href="#docker">Docker</a>
+</div></div>
+
+<div class="wrap">
+<aside><ol id="toc">
+  <li><a href="#overview">1 · Überblick</a></li>
+  <li class="sub"><a href="#parts">Die drei Teile</a></li>
+  <li class="sub"><a href="#choose">Wähle deinen Weg</a></li>
+  <li class="sub"><a href="#tour">Screenshots</a></li>
+  <li><a href="#windows">2A · Windows + OBS</a></li>
+  <li class="sub"><a href="#client">Client</a></li>
+  <li class="sub"><a href="#audio">Audiokabel</a></li>
+  <li class="sub"><a href="#obs">OBS + Szenen</a></li>
+  <li class="sub"><a href="#agent-install">Agent</a></li>
+  <li class="sub"><a href="#config">config.json</a></li>
+  <li class="sub"><a href="#token">Token &amp; Firewall</a></li>
+  <li class="sub"><a href="#autostart">Autostart</a></li>
+  <li class="sub"><a href="#win-noobs">Ohne OBS</a></li>
+  <li><a href="#linux">2B · Linux-Server</a></li>
+  <li class="sub"><a href="#headless">Setup-Befehl</a></li>
+  <li class="sub"><a href="#lx-manage">Im Alltag</a></li>
+  <li><a href="#docker">2C · Docker-Paket</a></li>
+  <li class="sub"><a href="#dk-start">Start</a></li>
+  <li class="sub"><a href="#dk-compose">Die Compose-Datei</a></li>
+  <li class="sub"><a href="#dk-manage">Im Alltag</a></li>
+  <li><a href="#panel">3 · Web-Panel</a></li>
+  <li class="sub"><a href="#upload">Hochladen</a></li>
+  <li class="sub"><a href="#installer">Installer</a></li>
+  <li class="sub"><a href="#cron">Cron</a></li>
+  <li><a href="#use">4 · Erste Sendung</a></li>
+  <li class="sub"><a href="#gpu">Qualität &amp; GPU</a></li>
+  <li class="sub"><a href="#overlay">Overlay</a></li>
+  <li class="sub"><a href="#twitch">Twitch verbinden</a></li>
+  <li class="sub"><a href="#chat">Chat-Brücke</a></li>
+  <li class="sub"><a href="#viewers">Clips, Abstimmung, Statistik</a></li>
+  <li><a href="#check">5 · Checkliste</a></li>
+  <li><a href="#troubleshooting">Fehlerbehebung</a></li>
+  <li><a href="#updates">Updates</a></li>
+  <li><a href="#backup">Backup &amp; Wiederherstellung</a></li>
+  <li><a href="#cameras">Mehrere Kameras</a></li>
+  <li><a href="#angles">Kamera-Winkel</a></li>
+  <li><a href="#ettv">TV-Server (ETTV)</a></li>
+  <li><a href="#passwords">Server mit Passwort</a></li>
+</ol></aside>
+
+<main>
+
+<!-- ============================================================ 1 -->
+<section id="overview">
+  <h2><span class="n">1</span>Überblick</h2>
+  <p class="lead">Drei Programme. Der Stream-Rechner rendert das Spiel und streamt es; das Web-Panel entscheidet, was auf Sendung ist.</p>
+
+  <div class="diagram">
+  <svg viewBox="0 0 900 470" role="img" aria-label="WolfTV-Architektur: Das Panel auf einem Webserver spricht per HTTP mit dem Agent auf dem Stream-PC; der Agent steuert den WolfTV-Client über eine lokale Pipe und OBS über obs-websocket; OBS streamt zu Twitch; der Client verbindet sich mit ET-Spielservern.">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a9387"/></marker>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff4a3d"/></marker>
+    </defs>
+    <!-- machines -->
+    <rect x="10" y="10" width="270" height="300" rx="14" fill="none" stroke="#252c38" stroke-dasharray="6 5" stroke-width="2"/>
+    <text x="28" y="38" fill="#9a9387" font-size="13" font-weight="700" letter-spacing="1.5">WEBSERVER</text>
+    <rect x="320" y="10" width="570" height="300" rx="14" fill="none" stroke="#252c38" stroke-dasharray="6 5" stroke-width="2"/>
+    <text x="338" y="38" fill="#9a9387" font-size="13" font-weight="700" letter-spacing="1.5">STREAM-PC</text>
+
+    <!-- panel -->
+    <rect x="35" y="62" width="220" height="104" rx="10" fill="#151a22" stroke="#e3261c" stroke-width="2"/>
+    <text x="145" y="92" fill="#ece5d6" font-size="17" font-weight="700" text-anchor="middle">WolfTV Panel</text>
+    <text x="145" y="114" fill="#9a9387" font-size="13" text-anchor="middle">PHP 8.1 + MySQL</text>
+    <text x="145" y="134" fill="#9a9387" font-size="13" text-anchor="middle">Rotation · Events · Overlay</text>
+    <text x="145" y="154" fill="#9a9387" font-size="13" text-anchor="middle">tick.php jede Minute</text>
+    <rect x="35" y="214" width="140" height="70" rx="10" fill="#151a22" stroke="#252c38" stroke-width="2"/>
+    <text x="105" y="244" fill="#ece5d6" font-size="15" font-weight="700" text-anchor="middle">Browser</text>
+    <text x="105" y="265" fill="#9a9387" font-size="12" text-anchor="middle">du &amp; Operatoren</text>
+    <line x1="105" y1="212" x2="105" y2="170" stroke="#9a9387" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- agent -->
+    <rect x="370" y="62" width="200" height="104" rx="10" fill="#151a22" stroke="#e3261c" stroke-width="2"/>
+    <text x="470" y="92" fill="#ece5d6" font-size="17" font-weight="700" text-anchor="middle">WolfTV Agent</text>
+    <text x="470" y="114" fill="#9a9387" font-size="13" text-anchor="middle">Go-Dienst</text>
+    <text x="470" y="134" fill="#9a9387" font-size="13" text-anchor="middle">Regie · Watchdog</text>
+    <text x="470" y="154" fill="#9a9387" font-size="13" text-anchor="middle">HTTP :8788</text>
+
+    <!-- client -->
+    <rect x="370" y="214" width="200" height="74" rx="10" fill="#151a22" stroke="#e3261c" stroke-width="2"/>
+    <text x="470" y="244" fill="#ece5d6" font-size="17" font-weight="700" text-anchor="middle">WolfTV Client</text>
+    <text x="470" y="266" fill="#9a9387" font-size="13" text-anchor="middle">Kamera (ET:Legacy)</text>
+
+    <!-- obs -->
+    <rect x="660" y="62" width="200" height="104" rx="10" fill="#151a22" stroke="#e3261c" stroke-width="2"/>
+    <text x="760" y="92" fill="#ece5d6" font-size="17" font-weight="700" text-anchor="middle">OBS Studio</text>
+    <text x="760" y="114" fill="#9a9387" font-size="13" text-anchor="middle">Szenen Live · Replay ·</text>
+    <text x="760" y="134" fill="#9a9387" font-size="13" text-anchor="middle">Standby</text>
+    <text x="760" y="154" fill="#9a9387" font-size="13" text-anchor="middle">websocket :4455</text>
+
+    <!-- arrows -->
+    <line x1="257" y1="100" x2="366" y2="100" stroke="#ff4a3d" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="311" y="90" fill="#ff4a3d" font-size="12" font-weight="700" text-anchor="middle">HTTP + Token</text>
+    <line x1="366" y1="130" x2="259" y2="130" stroke="#9a9387" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="311" y="148" fill="#9a9387" font-size="11" text-anchor="middle">Status</text>
+
+    <line x1="470" y1="168" x2="470" y2="210" stroke="#ff4a3d" stroke-width="2.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+    <text x="482" y="194" fill="#ff4a3d" font-size="12" font-weight="700">Pipe :8790</text>
+
+    <line x1="572" y1="114" x2="656" y2="114" stroke="#ff4a3d" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="614" y="104" fill="#ff4a3d" font-size="12" font-weight="700" text-anchor="middle">Szenen</text>
+
+    <path d="M572 250 C 640 250, 700 230, 735 170" fill="none" stroke="#9a9387" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+    <text x="640" y="262" fill="#9a9387" font-size="12">Fensteraufnahme</text>
+
+    <path d="M215 62 V 52 H 800 V 58" fill="none" stroke="#9a9387" stroke-width="1.5" stroke-dasharray="3 4" marker-end="url(#ar)"/>
+    <text x="620" y="47" fill="#9a9387" font-size="11" text-anchor="middle">overlay.php (OBS-Browserquelle)</text>
+
+    <!-- outside -->
+    <rect x="370" y="380" width="200" height="66" rx="10" fill="#11151c" stroke="#252c38" stroke-width="2"/>
+    <text x="470" y="408" fill="#ece5d6" font-size="15" font-weight="700" text-anchor="middle">ET-Spielserver</text>
+    <text x="470" y="428" fill="#9a9387" font-size="12" text-anchor="middle">UDP 27960 …</text>
+    <line x1="470" y1="290" x2="470" y2="376" stroke="#9a9387" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="482" y="338" fill="#9a9387" font-size="12">schaut zu</text>
+
+    <rect x="660" y="380" width="200" height="66" rx="10" fill="#11151c" stroke="#9146ff" stroke-width="2"/>
+    <text x="760" y="408" fill="#ece5d6" font-size="15" font-weight="700" text-anchor="middle">Twitch</text>
+    <text x="760" y="428" fill="#9a9387" font-size="12" text-anchor="middle">Stream · Titel · Marker</text>
+    <line x1="760" y1="168" x2="760" y2="376" stroke="#9146ff" stroke-width="2.5" marker-end="url(#ar)"/>
+    <text x="772" y="338" fill="#9a9387" font-size="12">RTMP</text>
+
+    <rect x="35" y="380" width="220" height="66" rx="10" fill="#11151c" stroke="#252c38" stroke-width="2"/>
+    <text x="145" y="408" fill="#ece5d6" font-size="15" font-weight="700" text-anchor="middle">Serverliste</text>
+    <text x="145" y="428" fill="#9a9387" font-size="12" text-anchor="middle">wolffiles.eu Tracker-API</text>
+    <line x1="215" y1="378" x2="215" y2="172" stroke="#9a9387" stroke-width="1.5" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+  </svg>
+  </div>
+  <p style="color:var(--dim);font-size:14px;margin-top:6px">Die roten Pfeile sind die Verbindungen, die du einrichtest. Panel und Agent können auch auf demselben Rechner laufen. Auf einem Linux-Server und in Docker gibt es kein OBS: Dort streamt der Agent Bild und Spielsound selbst zu Twitch.</p>
+
+  <h3 id="parts">Die drei Teile</h3>
+  <div class="grid3">
+    <div class="card">
+      <div class="where">Stream-Rechner</div>
+      <h4>WolfTV Client</h4>
+      <p>Ein angepasster ET:Legacy-Client, der als Kamera dient. Er schaut als Zuschauer zu, folgt Spielern auf Befehl, nimmt Demos für Replays auf und öffnet eine lokale Steuer-Pipe für den Agent.</p>
+      <a href="https://github.com/wolffileseu/WolfTV_Client">wolffileseu/WolfTV_Client</a>
+    </div>
+    <div class="card">
+      <div class="where">Stream-Rechner</div>
+      <h4>WolfTV Agent</h4>
+      <p>Startet und überwacht ET, wechselt Server, wählt aus, wem gefolgt wird, spielt Replays ab und startet alles neu, was hängt. Steuert OBS – oder streamt mit ffmpeg selbst zu Twitch. HTTP-API mit Token.</p>
+      <a href="https://github.com/wolffileseu/WolfTV_Agent">wolffileseu/WolfTV_Agent</a>
+    </div>
+    <div class="card">
+      <div class="where">Webserver</div>
+      <h4>WolfTV Panel</h4>
+      <p>Der Regieraum im Browser: Server-Rotation, Events, Live-Feed, Regie, Replays, Stream-Qualität, Chat, Overlay, Benutzer mit Rollen. Ein Cron-Job hält alles am Laufen.</p>
+      <a href="https://github.com/wolffileseu/WolfTV_Web">wolffileseu/WolfTV_Web</a>
+    </div>
+  </div>
+
+  <h3 id="choose">Wähle deinen Weg</h3>
+  <div class="grid3 paths">
+    <a class="card path" href="#windows">
+      <div class="where">A · Windows-PC</div>
+      <h4>Windows + OBS</h4>
+      <p>Die volle Show: OBS-Szenen, Overlay, Replays auf Sendung. Braucht einen PC mit Desktop-Sitzung (einen Gaming-PC oder eine VM mit GPU). Das Panel läuft auf einem beliebigen Webhost.</p>
+      <span class="go">Windows-Anleitung →</span>
+    </a>
+    <a class="card path" href="#linux">
+      <div class="where">B · Linux-Server</div>
+      <h4>Ein Setup-Befehl</h4>
+      <p>Ein VPS oder Heimserver ohne Bildschirm. Ein Befehl installiert alles; der Agent streamt mit ffmpeg und zeichnet sein eigenes Overlay (kein OBS). Das Panel läuft auf einem beliebigen Webhost.</p>
+      <span class="go">Linux-Anleitung →</span>
+    </a>
+    <a class="card path" href="#docker">
+      <div class="where">C · Docker</div>
+      <h4>Komplettpaket</h4>
+      <p>Kamera, Panel und Datenbank in einer <code>docker-compose.yml</code> auf einem Linux-Server. Nichts muss von Hand eingerichtet werden – der schnellste Start.</p>
+      <span class="go">Docker-Anleitung →</span>
+    </a>
+  </div>
+  <div class="tblw"><table>
+    <tr><th></th><th>A · Windows + OBS</th><th>B · Linux-Server</th><th>C · Docker</th></tr>
+    <tr><td>Streamt mit</td><td>OBS</td><td>Agent (ffmpeg)</td><td>Agent (ffmpeg)</td></tr>
+    <tr><td>Overlay</td><td>Panel-Overlay (Browserquelle, voll gestaltet)</td><td>eingebaut: Server, Map, Spieler, Logo</td><td>eingebaut: Server, Map, Spieler, Logo</td></tr>
+    <tr><td>Live-/Replay-/Standby-Bild</td><td>OBS-Szenen</td><td>vom Agent umgeschaltet</td><td>vom Agent umgeschaltet</td></tr>
+    <tr><td>Replays auf Sendung</td><td>ja</td><td>ja, ohne Ton (mit GPU standardmäßig an)</td><td>ja, ohne Ton (mit GPU standardmäßig an)</td></tr>
+    <tr><td>Spielsound</td><td>ja (virtuelles Kabel)</td><td>ja (eingebaut)</td><td>ja (eingebaut)</td></tr>
+    <tr><td>Ohne GPU</td><td>—</td><td>720p (4 Kerne)</td><td>720p (4 Kerne)</td></tr>
+    <tr><td>Mit GPU / iGPU</td><td>was die Karte schafft</td><td>1080p und mehr</td><td>1080p und mehr</td></tr>
+    <tr><td>Web-Panel</td><td>separat (<a href="#panel">Schritt 3</a>)</td><td>separat (<a href="#panel">Schritt 3</a>)</td><td>enthalten</td></tr>
+    <tr><td>Aufwand</td><td>ein Abend</td><td>15 Minuten</td><td>10 Minuten</td></tr>
+  </table></div>
+
+  <h3 id="requirements">Was alle brauchen</h3>
+  <ul>
+    <li><b>Die originalen ET-Spieldaten</b> – <code>pak0.pk3</code>, <code>pak1.pk3</code>, <code>pak2.pk3</code> aus einer Enemy-Territory-Installation (<code>etmain/</code>). Sie dürfen nicht frei weitergegeben werden und sind nicht in WolfTV enthalten.</li>
+    <li><b>Einen Twitch-Kanal</b> und seinen <b>Stream-Key</b> (<i>dashboard.twitch.tv → Einstellungen → Stream (Settings → Stream)</i>). Halte ihn geheim.</li>
+    <li>Optional: eine Twitch-Entwickler-App (Titel, Marker, Chat-Nachrichten) und ein Discord-Webhook (Alarme).</li>
+  </ul>
+</section>
+
+<!-- ============================================================ 2A -->
+<section id="tour">
+  <h2><span class="n">▣</span>Screenshots</h2>
+  <p class="lead">So sieht es aus: der Stream, den die Zuschauer sehen, und das Web-Panel, das ihn steuert. Aufgenommen in einem Test-Setup (Docker, ET:Legacy-Testserver mit zwei Spielern, Agent streamt ohne OBS). Klick auf ein Bild für die volle Größe.</p>
+  <figure class="shot"><a href="../assets/shots/stream.webp"><img src="../assets/shots/stream.webp" alt="Die Sendung: Spielbild mit Servername und Map oben, dem WolfTV-Logo, dem verfolgten Spieler unten und einer zweiten Kamera als Bild im Bild" loading="lazy" width="1280" height="720"></a>
+    <figcaption>Die Sendung – Overlay mit Server, Map und Spieler, ein zweiter Kamera-Winkel als Bild im Bild (PiP) (Agent-Stream, kein OBS)</figcaption></figure>
+  <div class="shots">
+    <figure><a href="../assets/shots/control.webp"><img src="../assets/shots/control.webp" alt="Panel: Seite Control" loading="lazy" width="1600" height="1000"></a><figcaption><b>Control</b> – was auf Sendung ist, Client, Ton, System, Server-Pool</figcaption></figure>
+    <figure><a href="../assets/shots/angles.webp"><img src="../assets/shots/angles.webp" alt="Panel: Seite Angles mit drei Kamerabildern" loading="lazy" width="1600" height="1000"></a><figcaption><b>Angles</b> – Multiview der Kameras, Schnitt, Bild im Bild</figcaption></figure>
+    <figure><a href="../assets/shots/preview.webp"><img src="../assets/shots/preview.webp" alt="Panel: Seite Preview" loading="lazy" width="1600" height="1000"></a><figcaption><b>Preview</b> – das Bild auf Sendung und der Tonpegel</figcaption></figure>
+    <figure><a href="../assets/shots/chat.webp"><img src="../assets/shots/chat.webp" alt="Panel: Seite Chat" loading="lazy" width="1600" height="1000"></a><figcaption><b>Chat</b> – Spiel-, Web- und Twitch-Chat an einem Ort</figcaption></figure>
+    <figure><a href="../assets/shots/director.webp"><img src="../assets/shots/director.webp" alt="Panel: Seite Director" loading="lazy" width="1600" height="1000"></a><figcaption><b>Director</b> – Auto-Replay und Feineinstellung</figcaption></figure>
+    <figure><a href="../assets/shots/replay.webp"><img src="../assets/shots/replay.webp" alt="Panel: Seite Replay" loading="lazy" width="1600" height="1000"></a><figcaption><b>Replay</b> – Szenen und die aufgenommenen Demo-Abschnitte</figcaption></figure>
+    <figure><a href="../assets/shots/rotation.webp"><img src="../assets/shots/rotation.webp" alt="Panel: Seite Rotation" loading="lazy" width="1600" height="1000"></a><figcaption><b>Rotation</b> – Whitelist, Zuschauer-Abstimmung, Chat pro Server</figcaption></figure>
+    <figure><a href="../assets/shots/stats.webp"><img src="../assets/shots/stats.webp" alt="Panel: Seite Stats" loading="lazy" width="1600" height="1000"></a><figcaption><b>Stats</b> – Sendezeit, Server, Maps, Spieler vor der Kamera</figcaption></figure>
+    <figure><a href="../assets/shots/overlay.webp"><img src="../assets/shots/overlay.webp" alt="Panel: Overlay-Einstellungen" loading="lazy" width="1600" height="1000"></a><figcaption><b>Overlay</b> – die OBS-Browserquelle</figcaption></figure>
+    <figure><a href="../assets/shots/system.webp"><img src="../assets/shots/system.webp" alt="Panel: Seite System" loading="lazy" width="1600" height="1000"></a><figcaption><b>System</b> – Updates, Stream-Ziel, Stream-Qualität</figcaption></figure>
+    <figure class="phone"><a href="../assets/shots/phone-control.webp"><img src="../assets/shots/phone-control.webp" alt="Panel auf dem Handy: Seite Control" loading="lazy" width="390" height="844"></a><figcaption>Auf dem Handy – Control</figcaption></figure>
+    <figure class="phone"><a href="../assets/shots/phone-angles.webp"><img src="../assets/shots/phone-angles.webp" alt="Panel auf dem Handy: Seite Angles" loading="lazy" width="390" height="844"></a><figcaption>Auf dem Handy – Angles</figcaption></figure>
+  </div>
+</section>
+
+<section id="windows">
+  <h2><span class="n">A</span>Windows-PC mit OBS</h2>
+  <p class="lead">Der Stream-PC rendert das Spiel, OBS setzt das Bild zusammen und streamt. Dafür braucht es eine echte Desktop-Sitzung — ET und OBS laufen nicht als Windows-Dienst. Linux mit Desktop und OBS funktioniert genauso, nur mit Linux-Pfaden.</p>
+
+  <div class="tblw"><table>
+    <tr><th>Du brauchst</th><th></th></tr>
+    <tr><td>Stream-PC</td><td>Windows 10/11 mit Grafikkarte · <a href="https://obsproject.com/">OBS Studio</a> 28+ · <a href="https://vb-audio.com/Cable/">VB-CABLE</a> (kostenloses virtuelles Audiokabel)</td></tr>
+    <tr><td>Webserver</td><td>PHP 8.1+ und MySQL/MariaDB für das Panel — siehe <a href="#panel">Schritt 3</a> (kann derselbe PC sein)</td></tr>
+    <tr><td>Netzwerk</td><td>der Webserver erreicht den Stream-PC über TCP <code>8788</code> (LAN, VPN oder eine Portweiterleitung, beschränkt auf die IP des Webservers)</td></tr>
+  </table></div>
+
+  <h3 id="client">1 · WolfTV-Client</h3>
+  <ol class="steps">
+    <li><b>Lade</b> <code>WolfTV-&lt;version&gt;-win-x86.zip</code> aus dem <a href="https://github.com/wolffileseu/WolfTV_Client/releases/latest">neuesten Client-Release</a> herunter.</li>
+    <li><b>Entpacke</b> es in einen eigenen Ordner, zum Beispiel <code>C:\Stream\ETLegacy</code>.</li>
+    <li><b>Kopiere die Spieldaten:</b> <code>pak0.pk3</code>, <code>pak1.pk3</code>, <code>pak2.pk3</code> nach <code>etmain\</code> in diesem Ordner.</li>
+    <li><b>Starte ihn einmal von Hand</b> (<code>wolftv.exe</code>), verbinde dich zum Test mit einem Server und beende ihn dann.</li>
+  </ol>
+  <div class="note"><b>Die WolfTV-Cvars setzt du nicht von Hand</b>Der Agent startet den Client mit allem, was er braucht (<code>cl_wtvPort</code>, <code>cl_wtvTitle</code>, Demo-Aufnahme, Auflösung …) — siehe <a href="#config">config.json</a>.</div>
+
+  <h3 id="audio">2 · Soundkabel</h3>
+  <ol class="steps">
+    <li><b>Installiere VB-CABLE</b> und starte neu.</li>
+    <li><b>Windows-Soundeinstellungen → Ausgabe (Output):</b> <code>CABLE Input</code> als Standard-Wiedergabegerät — ET spielt in das Kabel.</li>
+    <li><b>OBS</b> nimmt <code>CABLE Output</code> auf (nächster Schritt). Der Agent überwacht diese Quelle und repariert ein stummes Spiel mit <code>snd_restart</code>.</li>
+  </ol>
+
+  <h3 id="obs">3 · OBS und Szenen</h3>
+  <p>OBS zeigt und sendet nur das Bild: Der Agent wechselt die Szenen, startet und stoppt den Stream, setzt das Stream-Ziel und die Auflösung. Du richtest OBS einmal ein.</p>
+  <ol class="steps">
+    <li><b>Werkzeuge → WebSocket-Server-Einstellungen (Tools → WebSocket Server Settings):</b> Server aktivieren, Port <code>4455</code>, Authentifizierung aktivieren, ein Passwort setzen (<i>Verbindungsinformationen anzeigen (Show Connect Info)</i> zeigt es an). Es kommt in <code>obs_password</code>. Der Agent spricht mit OBS nur über <code>127.0.0.1</code> — öffne 4455 nicht in der Firewall.</li>
+    <li><b>Einstellungen → Stream (Settings → Stream):</b> nichts zu tun. Das Ziel setzt du später im Panel unter <i>System → Stream target</i> (Twitch, YouTube, Kick oder ein beliebiger RTMP-Server + Stream-Key); der Agent schreibt es in OBS, der Key wird nie wieder angezeigt. (Den Twitch-Key hier von Hand einzufügen geht auch — das Ziel aus dem Panel ersetzt ihn, sobald du eins speicherst.) Der Agent startet den Stream selbst; du drückst nie <i>Streaming starten (Start Streaming)</i>.</li>
+    <li><b>Einstellungen → Video (Settings → Video):</b> für den Anfang 1920×1080 — das Panel ändert Leinwand, Ausgabegröße und ET-Auflösung gemeinsam unter <i>System → Stream quality</i>.</li>
+    <li><b>Lege die Szenen an</b> — die Namen müssen zu <code>scene_live</code>, <code>scene_replay</code>, <code>scene_standby</code> passen (und <code>scene_angles</code> für Kamera-Winkel):</li>
+  </ol>
+  <div class="tblw"><table>
+    <tr><th>Szene</th><th>Quellen</th></tr>
+    <tr><td><code>Live</code></td><td><i>Fensteraufnahme (Window Capture)</i> des Fensters mit dem Titel <code>WolfTV-1</code> · <i>Audioeingabeaufnahme (Audio Input Capture)</i> von <code>CABLE Output</code> (nenne die Quelle <code>CABLE Output</code> = <code>audio_input</code>) · <i>Browser</i>-Quelle mit dem Panel-Overlay (<a href="#overlay">später</a>) ganz oben</td></tr>
+    <tr><td><code>Replay</code></td><td><i>Fensteraufnahme</i> von <code>WolfTV-Replay</code> (der zweite Client, der Demos abspielt) · dieselbe <code>CABLE Output</code>-Quelle (<i>Vorhandene hinzufügen (Add Existing)</i>) · optional eine „REPLAY“-Grafik</td></tr>
+    <tr><td><code>Standby</code></td><td>was auch immer laufen soll, solange kein Server gezeigt wird — ein Bild, eine Schleife, das Logo</td></tr>
+    <tr><td><code>Live 2</code> · <code>Live 3</code> · <code>Live 4</code> <span class="tag">nur für Kamera-Winkel</span></td><td>eine Szene pro zusätzlicher Kamera: <i>Fensteraufnahme</i> von <code>WolfTV-A2</code>, <code>WolfTV-A3</code>, <code>WolfTV-A4</code> (gleiche Größe und Filter wie in <code>Live</code>) · <b>dieselbe</b> <code>CABLE Output</code>-Quelle und die Overlay-Browser-Quelle (<i>Vorhandene hinzufügen</i>) — nur Winkel 1 macht Ton, ohne sie wäre ein Schnitt auf Winkel 2 also stumm. Siehe <a href="#angles">Kamera-Winkel</a>.</td></tr>
+  </table></div>
+  <div class="tip"><b>Lege die Fensteraufnahmen an, während die Clients laufen</b>Starte den Agent einmal (nächster Schritt), lass ihn ET starten und wähle dann in OBS das Fenster <code>WolfTV-1</code>. Die Fenster <code>WolfTV-A2</code>… gibt es, sobald du im Panel <i>Angles → Cameras</i> auf 2–4 stellst. Bleibt das Bild schwarz, nimm die Aufnahmemethode (Capture Method) <i>Windows 10 (1903 and up)</i>. Die Fenster haben auf jedem Server dieselben Titel — Spielserver, <a href="#passwords">passwortgeschützte Server</a> und TV-Server (<a href="#ettv">ETTV</a>) brauchen in OBS nichts extra.</div>
+  <div class="note"><b>Bild im Bild kommt von selbst</b>Mit Kamera-Winkeln zeigt der Agent eine zweite Kamera klein in einer Ecke (Panel: <i>Angles → Picture in picture</i>): Er fügt die Fensteraufnahme dieses Winkels (z. B. <code>WolfTV-A2</code> aus <code>Live 2</code>) zur Szene auf Sendung hinzu, passt die Größe an, legt sie unter das Overlay und schaltet sie ein und aus. Du baust das nicht in OBS — lass einfach das zusätzliche Element stehen, das der Agent zu deinen Szenen hinzufügt.</div>
+
+  <h3 id="agent-install">4 · Agent</h3>
+  <ol class="steps">
+    <li><b>Lege einen Ordner an</b>, zum Beispiel <code>C:\wolffiles_agent</code>, und lade <code>wolftv-agent.exe</code> aus dem <a href="https://github.com/wolffileseu/WolfTV_Agent/releases/latest">neuesten Agent-Release</a> dort hinein.</li>
+    <li><b>Starte ihn einmal.</b> Ohne Config schreibt er eine <code>config.json</code>-Vorlage und beendet sich.</li>
+    <li><b>Bearbeite die <code>config.json</code></b> (nächster Schritt), starte ihn dann erneut und lass das Fenster offen:
+      <div class="code"><span class="lbl">PowerShell</span><button>Kopieren</button><pre>cd C:\wolffiles_agent
+.\wolftv-agent.exe</pre></div>
+      Er meldet <code>listening on 0.0.0.0:8788</code>. Tippe <code>status</code> für einen Gesundheitscheck, <code>help</code> für alle Befehle.</li>
+  </ol>
+
+  <h3 id="config">5 · config.json</h3>
+  <p>Diese Keys müssen stimmen; alles andere kann bleiben. Keys, die mit <code>_comment</code> beginnen, sind Erklärungen.</p>
+  <div class="code"><span class="lbl">config.json (der wichtige Teil)</span><button>Kopieren</button><pre>{
+  <span class="k">"listen"</span>: <span class="s">"0.0.0.0:8788"</span>,
+  <span class="k">"token"</span>: <span class="s">"PASTE_A_LONG_RANDOM_TOKEN_HERE"</span>,
+
+  <span class="k">"et_path"</span>: <span class="s">"C:\\Stream\\ETLegacy\\wolftv.exe"</span>,
+  <span class="k">"et_exe_name"</span>: <span class="s">"wolftv.exe"</span>,
+  <span class="k">"et_args"</span>: [<span class="s">"+set"</span>, <span class="s">"fs_homepath"</span>, <span class="s">"C:\\Stream\\livehome"</span>,
+              <span class="s">"+set"</span>, <span class="s">"cl_wtvPort"</span>, <span class="s">"8790"</span>,
+              <span class="s">"+set"</span>, <span class="s">"cl_wtvTitle"</span>, <span class="s">"WolfTV-1"</span>,
+              <span class="s">"+set"</span>, <span class="s">"cl_wtvDemo"</span>, <span class="s">"1"</span>,
+              <span class="s">"+set"</span>, <span class="s">"cl_wtvFallback"</span>, <span class="s">"1"</span>,
+              <span class="s">"+set"</span>, <span class="s">"s_initsound"</span>, <span class="s">"1"</span>,
+              <span class="s">"+set"</span>, <span class="s">"db_mode"</span>, <span class="s">"2"</span>],
+  <span class="k">"resolution"</span>: <span class="s">"1080p"</span>,
+  <span class="k">"pipe_addr"</span>: <span class="s">"127.0.0.1:8790"</span>,
+
+  <span class="k">"obs_path"</span>: <span class="s">"C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe"</span>,
+  <span class="k">"obs_addr"</span>: <span class="s">"127.0.0.1:4455"</span>,
+  <span class="k">"obs_password"</span>: <span class="s">"THE_OBS_WEBSOCKET_PASSWORD"</span>,
+  <span class="k">"scene_live"</span>: <span class="s">"Live"</span>,
+  <span class="k">"scene_replay"</span>: <span class="s">"Replay"</span>,
+  <span class="k">"scene_standby"</span>: <span class="s">"Standby"</span>,
+  <span class="k">"scene_angles"</span>: [<span class="s">"Live 2"</span>, <span class="s">"Live 3"</span>, <span class="s">"Live 4"</span>],
+  <span class="k">"audio_input"</span>: <span class="s">"CABLE Output"</span>,
+
+  <span class="k">"replay_enabled"</span>: <span class="k">true</span>,
+  <span class="k">"replay_pipe_addr"</span>: <span class="s">"127.0.0.1:8791"</span>,
+  <span class="k">"replay_demo_dir"</span>: <span class="s">"wtvdemos"</span>
+}</pre></div>
+  <div class="tblw"><table>
+    <tr><th>Key</th><th>Was hineingehört</th></tr>
+    <tr><td><code>token</code></td><td>eine lange Zufallszeichenkette (32+ Zeichen) — <b>derselbe Wert</b> kommt ins Panel (<a href="#token">unten</a>).</td></tr>
+    <tr><td><code>et_path</code>, <code>et_exe_name</code></td><td>voller Pfad zu <code>wolftv.exe</code> und ihr Dateiname; Backslashes in JSON verdoppelt.</td></tr>
+    <tr><td><code>fs_homepath</code></td><td>ein eigener Ordner für die heruntergeladenen Maps, Configs und Demos des Streams.</td></tr>
+    <tr><td><code>cl_wtvPort</code> / <code>pipe_addr</code></td><td>zweimal derselbe Port (<code>8790</code>). <code>replay_pipe_addr</code> nutzt einen anderen (<code>8791</code>).</td></tr>
+    <tr><td><code>cl_wtvTitle</code></td><td>der Fenstertitel, den OBS in <code>Live</code> aufnimmt; das Replay-Fenster heißt <code>WolfTV-Replay</code>.</td></tr>
+    <tr><td><code>obs_password</code>, Szenennamen</td><td>genau wie in OBS (Groß-/Kleinschreibung zählt); <code>scene_angles</code> zählt nur bei Kamera-Winkeln. Mit <code>obs_path</code> startet der Agent OBS selbst; lass es leer, wenn du OBS selbst startest.</td></tr>
+    <tr><td><code>replay_demo_dir</code></td><td>muss gleich dem <code>cl_wtvDemoPath</code> des Clients sein (Standard <code>wtvdemos</code>). <code>replay_enabled: false</code> läuft ohne Replays.</td></tr>
+  </table></div>
+  <p>Extras (Discord-Alerts, Self-Update-Modus, Twitch-Titel, Map-Aufräumen) stehen in der <a href="https://github.com/wolffileseu/WolfTV_Agent#configuration">Agent-README</a>.</p>
+
+  <h3 id="token">6 · Token und Firewall</h3>
+  <p>Der Token schützt eine API, die Konsolenbefehle auf deinem PC ausführen kann. Erzeuge einen ordentlichen (oder drück im Panel-Installer auf <i>Generate</i>):</p>
+  <div class="code"><span class="lbl">PowerShell</span><button>Kopieren</button><pre>-join ((1..40) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })</pre></div>
+  <p>Erlaube Port 8788 <b>nur vom Webserver aus</b> (ersetze die IP):</p>
+  <div class="code"><span class="lbl">PowerShell (als Administrator)</span><button>Kopieren</button><pre>New-NetFirewallRule -DisplayName "WolfTV Agent" -Direction Inbound -Protocol TCP `
+  -LocalPort 8788 -RemoteAddress 203.0.113.10 -Action Allow</pre></div>
+  <div class="warn"><b>Öffne 8788 nie fürs ganze Internet</b>Der Agent spricht reines HTTP, der Token geht also unverschlüsselt durchs Netz. Steht das Panel in einem anderen Netz, nimm lieber ein VPN (WireGuard, Tailscale) oder setz einen TLS-Reverse-Proxy davor. Eine Portweiterleitung im Router muss auf die Adresse des Webservers beschränkt sein. Die Ports 8790/8791 (ET), 8800–8802 (Kamera-Winkel) und 4455 (OBS) bleiben auf <code>127.0.0.1</code>.</div>
+  <p>Teste vom Webserver aus: <code>curl -H "Authorization: Bearer YOUR_TOKEN" http://STREAM_PC_IP:8788/status</code> — JSON = gut, <code>401</code> = falscher Token, Timeout = Firewall oder IP.</p>
+
+  <h3 id="autostart">7 · Autostart</h3>
+  <ol class="steps">
+    <li><b>Automatische Anmeldung</b> für den Stream-Benutzer (z. B. <a href="https://learn.microsoft.com/sysinternals/downloads/autologon">Sysinternals Autologon</a>).</li>
+    <li><b>Lade</b> <a href="https://github.com/wolffileseu/WolfTV_Agent/tree/main/deploy"><code>deploy/install-autostart.ps1</code></a> herunter und führe es als Administrator aus:
+      <div class="code"><span class="lbl">PowerShell (als Administrator)</span><button>Kopieren</button><pre>.\install-autostart.ps1 -InstallDir C:\wolffiles_agent -User $env:USERNAME</pre></div>
+      Die Aufgabe startet den Agent bei der Anmeldung und startet ihn neu, wann immer er mit einem Fehler endet.</li>
+    <li><b>Prüfe es:</b> <code>Stop-Process -Name wolftv-agent -Force</code> — die Übertragung läuft weiter, ~30 s später ist der Agent wieder da und hat sich wieder verbunden.</li>
+  </ol>
+  <p>Weiter: das <a href="#panel">Web-Panel</a>.</p>
+
+  <h3 id="win-noobs">Variante: Windows ohne OBS <span class="tag">einfacher</span></h3>
+  <p>Der Agent kann unter Windows selbst streamen: ffmpeg nimmt das ET-Fenster und das Soundkabel auf und zeichnet Server, Map, Spieler und Logo ins Bild. Keine OBS-Szenen, kein Standby-Bild, keine Replays auf Sendung — dafür nichts zusammenzuklicken.</p>
+  <ol class="steps">
+    <li><b>Lade ffmpeg</b> für Windows herunter (einen „full“-Build, z. B. von <a href="https://www.gyan.dev/ffmpeg/builds/">gyan.dev</a>) und entpacke es nach <code>C:\ffmpeg</code>.</li>
+    <li><b>Behalte das Soundkabel</b> (<a href="#audio">Schritt 2</a>): ET spielt in <code>CABLE Input</code>, ffmpeg nimmt <code>CABLE Output</code> auf.</li>
+    <li><b>In der <code>config.json</code></b> statt der OBS-Keys:
+      <div class="code"><span class="lbl">config.json</span><button>Kopieren</button><pre><span class="k">"obs_enabled"</span>: <span class="k">false</span>,
+<span class="k">"stream_url"</span>: <span class="s">"rtmp://live.twitch.tv/app/YOUR_STREAM_KEY"</span>,
+<span class="k">"ffmpeg_path"</span>: <span class="s">"C:\\ffmpeg\\bin\\ffmpeg.exe"</span>,
+<span class="k">"audio_input"</span>: <span class="s">"CABLE Output"</span></pre></div></li>
+    <li><b>Lass das ET-Fenster sichtbar</b> (nicht minimiert). Die Grafikkarte kodiert (NVENC, QuickSync oder AMF), wenn sie kann — siehe <a href="#gpu">Qualität &amp; GPU</a>.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ 2B -->
+<section id="linux">
+  <h2><span class="n">B</span>Linux-Server</h2>
+  <p class="lead">Ein VPS oder Heimserver ohne Monitor. Der Client zeichnet in einen virtuellen Bildschirm, der Agent streamt ihn mit ffmpeg und bringt seine eigene virtuelle Soundkarte mit. Kein OBS.</p>
+
+  <div class="tblw"><table>
+    <tr><th>Du brauchst</th><th></th></tr>
+    <tr><td>Server</td><td>eine beliebige aktuelle Distribution (Debian, Ubuntu, Fedora, Arch, openSUSE …) auf x86_64 · 4 Kerne und 4 GB RAM für 720p; für 1080p eine GPU (eine iGPU reicht) · root oder sudo</td></tr>
+    <tr><td>Webserver</td><td>für das Panel — <a href="#panel">Schritt 3</a> (kann derselbe Server sein)</td></tr>
+  </table></div>
+
+  <h3 id="headless">1 · Der Setup-Befehl</h3>
+  <ol class="steps">
+    <li><b>Kopiere die Spieldaten</b> auf den Server, z. B. nach <code>~/paks/</code> (<code>pak0.pk3 pak1.pk3 pak2.pk3</code>).</li>
+    <li><b>Lade den Agent herunter und starte das Setup:</b>
+      <div class="code"><span class="lbl">Shell</span><button>Kopieren</button><pre>curl -fsSLO https://github.com/wolffileseu/WolfTV_Agent/releases/latest/download/wolftv-agent
+chmod +x wolftv-agent &amp;&amp; sudo ./wolftv-agent setup</pre></div>
+      Es fragt nach dem Paks-Ordner, deinem Twitch-Stream-Key und der Auflösung. Für jede Frage gibt es ein Flag:
+      <div class="code"><span class="lbl">Shell (ohne Fragen)</span><button>Kopieren</button><pre>sudo ./wolftv-agent setup -yes -paks ~/paks -resolution 720p -stream-key live_123456_abcdef</pre></div></li>
+    <li><b>Notiere dir Agent-URL und Token</b>, die es am Ende ausgibt — das Panel braucht sie.</li>
+    <li><b>Firewall:</b> erlaube 8788 nur vom Server des Panels:
+      <div class="code"><span class="lbl">Shell (ufw)</span><button>Kopieren</button><pre>sudo ufw allow from 203.0.113.10 to any port 8788 proto tcp</pre></div>
+      Panel auf demselben Server? Dann musst du nichts öffnen.</li>
+  </ol>
+  <p><b>Was das Setup macht:</b></p>
+  <ul>
+    <li>Installiert die Pakete mit dem Paketmanager deiner Distribution: virtueller Bildschirm (Xvfb), OpenGL (Mesa), ffmpeg, PulseAudio — und mit GPU auch VirtualGL und die Grafiktreiber.</li>
+    <li>Lädt den neuesten WolfTV-Client herunter, prüft ihn und kopiert die Spieldaten.</li>
+    <li>Schreibt die <code>config.json</code> (zufälliger Token, kein OBS, dein Stream-Key, CPU-schonende Grafik). Eine vorhandene wird nie angefasst.</li>
+    <li>Installiert und startet zwei Dienste: <code>wolftv-xvfb</code> (der virtuelle Bildschirm) und <code>wolftv-agent</code>. Ohne systemd schreibt es <code>start.sh</code>.</li>
+  </ul>
+  <p>Installationsordner: <code>/opt/wolftv</code> (als root) oder <code>~/wolftv</code>; der Agent und seine <code>config.json</code> liegen darin in <code>agent/</code>. Weiter: das <a href="#panel">Web-Panel</a>.</p>
+
+  <h3 id="lx-manage">2 · Im Alltag</h3>
+  <div class="tblw"><table>
+    <tr><th>Was</th><th>Befehl</th></tr>
+    <tr><td>Läuft er?</td><td><code>systemctl status wolftv-agent</code></td></tr>
+    <tr><td>Log</td><td><code>journalctl -u wolftv-agent -f</code> oder <code>/opt/wolftv/agent/agent.log</code></td></tr>
+    <tr><td>Agent neu starten (ET und der Stream laufen weiter)</td><td><code>sudo systemctl restart wolftv-agent</code></td></tr>
+    <tr><td>Stream-Key ändern / zu YouTube oder Kick streamen</td><td>Panel <i>System → Stream target</i>: Dienst, (Server,) Key → <i>Save target</i>. Der Stream wechselt in wenigen Sekunden um (Agent 1.8+). Vor 1.8: <code>stream_url</code> in <code>agent/config.json</code> bearbeiten und den Agent neu starten.</td></tr>
+    <tr><td>Das Bild ansehen</td><td><code>x11vnc -display :140 -localhost</code> + ein VNC-Viewer durch einen SSH-Tunnel</td></tr>
+    <tr><td>GPU eingebaut / neuer Client</td><td><code>sudo ./wolftv-agent setup</code> erneut ausführen — deine Config bleibt erhalten</td></tr>
+  </table></div>
+  <div class="warn"><b>Ohne Grafikkarte: 720p, nicht 1080p.</b> Die CPU zeichnet jedes Bild. Gemessen auf 4 Kernen: 720p läuft mit Stream bei 26–28 fps (etwa 3 Kerne, 800 MB RAM); 1080p schafft nur 17 fps. Mit GPU siehe <a href="#gpu">Qualität &amp; GPU</a>.</div>
+</section>
+
+<!-- ============================================================ 2C -->
+<section id="docker">
+  <h2><span class="n">C</span>Docker — das Komplettpaket</h2>
+  <p class="lead">Eine Compose-Datei betreibt alles auf einem Linux-Server: die Kamera (Client, Agent, ffmpeg, Sound), das Web-Panel mit seinem Cron und MariaDB. Passwörter und der Agent-Token werden beim ersten Start erzeugt und zwischen den Containern geteilt.</p>
+
+  <div class="tblw"><table>
+    <tr><th>Du brauchst</th><th></th></tr>
+    <tr><td>Server</td><td>Linux (x86_64) mit <a href="https://docs.docker.com/engine/install/">Docker Engine</a> und dem Compose-Plugin · 4 Kerne und 4 GB RAM für 720p; für 1080p eine GPU</td></tr>
+  </table></div>
+
+  <h3 id="dk-start">1 · Start</h3>
+  <ol class="steps">
+    <li><b>Hol dir die Compose-Datei</b> und leg die Spieldaten daneben:
+      <div class="code"><span class="lbl">Shell</span><button>Kopieren</button><pre>mkdir wolftv &amp;&amp; cd wolftv
+curl -fsSLO https://raw.githubusercontent.com/wolffileseu/WolfTV/main/docker/docker-compose.yml
+mkdir paks &amp;&amp; cp /path/to/etmain/pak0.pk3 /path/to/etmain/pak1.pk3 /path/to/etmain/pak2.pk3 paks/</pre></div></li>
+    <li><b>Bearbeite die <code>docker-compose.yml</code>:</b> <code>TWITCH_STREAM_KEY</code>, <code>TWITCH_CHANNEL</code>, <code>TZ</code> und <code>WOLFTV_RESOLUTION</code> (alle werden beim ersten Start gelesen). Mit GPU kommentierst du ihren Block ein (<a href="#dk-compose">unten</a>).</li>
+    <li><b>Starte es</b> (der erste Build dauert ein paar Minuten) und lies das Admin-Passwort aus:
+      <div class="code"><span class="lbl">Shell</span><button>Kopieren</button><pre>docker compose up -d --build
+docker compose logs panel | grep admin</pre></div></li>
+    <li><b>Öffne</b> <code>http://SERVER:8080</code>, melde dich als <code>admin</code> an und ändere das Passwort unter <i>Settings</i>. Das Panel kennt den Agent schon — überspringe <a href="#panel">Schritt 3</a> und mach mit der <a href="#use">ersten Sendung</a> weiter.</li>
+  </ol>
+  <div class="note"><b>Im Internet</b>Setz einen TLS-Reverse-Proxy (Caddy, nginx, Traefik) vor Port 8080 und setze <code>SECURE_COOKIES: "1"</code> für das Panel vor dem ersten Start. Der Agent-Port wird gar nicht veröffentlicht — nur das Panel spricht mit ihm, innerhalb von Docker.</div>
+
+  <h3 id="dk-compose">2 · Die Compose-Datei</h3>
+  <div class="tblw"><table>
+    <tr><th>Dienst</th><th>Was es ist</th></tr>
+    <tr><td><code>secrets</code></td><td>läuft einmal: erzeugt das Datenbank-Passwort und den Agent-Token (Volume <code>secrets</code>)</td></tr>
+    <tr><td><code>db</code></td><td>MariaDB 11 (Volume <code>db</code>)</td></tr>
+    <tr><td><code>wolftv</code></td><td>die Kamera: virtueller Bildschirm, WolfTV-Client, Agent, ffmpeg, PulseAudio (Volume <code>camera</code>, Spieldaten aus <code>./paks</code>)</td></tr>
+    <tr><td><code>panel</code></td><td>PHP + Apache mit dem Panel und seinem Minuten-Cron, Port <code>8080</code> (Volume <code>panel</code>)</td></tr>
+  </table></div>
+  <div class="tblw"><table>
+    <tr><th>Einstellung</th><th>Wo</th><th>Bedeutung</th></tr>
+    <tr><td><code>WOLFTV_RESOLUTION</code></td><td>wolftv</td><td>Start-Auflösung; später im Panel (<a href="#gpu">Qualität &amp; GPU</a>)</td></tr>
+    <tr><td><code>TWITCH_STREAM_KEY</code></td><td>wolftv</td><td>dein Stream-Key (erster Start; darf leer bleiben — setz ihn später im Panel unter <i>System → Stream target</i>, auch YouTube / Kick)</td></tr>
+    <tr><td><code>TWITCH_CHANNEL</code></td><td>panel</td><td>dein Kanalname, für den Player auf der öffentlichen Watch-Seite</td></tr>
+    <tr><td><code>WOLFTV_ADMIN_USER</code>, <code>WOLFTV_ADMIN_PASSWORD</code></td><td>panel</td><td>erster Admin; bei leerem Passwort wird eins erzeugt und einmal ausgegeben</td></tr>
+    <tr><td><code>SECURE_COOKIES</code></td><td>panel</td><td><code>"1"</code> hinter HTTPS</td></tr>
+    <tr><td><code>TZ</code></td><td>alle</td><td>Zeitzone (Event-Zeiten)</td></tr>
+  </table></div>
+  <p><b>Grafikkarte:</b> im Dienst <code>wolftv</code> einkommentieren</p>
+  <div class="code"><span class="lbl">Intel / AMD (auch eine iGPU)</span><button>Kopieren</button><pre>    devices:
+      - /dev/dri:/dev/dri</pre></div>
+  <div class="code"><span class="lbl">NVIDIA (braucht das NVIDIA Container Toolkit auf dem Host)</span><button>Kopieren</button><pre>    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]</pre></div>
+
+  <h3 id="dk-manage">3 · Im Alltag</h3>
+  <div class="tblw"><table>
+    <tr><th>Was</th><th>Befehl (im Ordner <code>wolftv</code>)</th></tr>
+    <tr><td>Status</td><td><code>docker compose ps</code></td></tr>
+    <tr><td>Logs</td><td><code>docker compose logs -f wolftv</code> · <code>docker compose logs -f panel</code></td></tr>
+    <tr><td>Alles stoppen / starten</td><td><code>docker compose down</code> · <code>docker compose up -d</code> (Daten bleiben)</td></tr>
+    <tr><td>Stream-Key ändern / zu YouTube oder Kick streamen</td><td>Panel <i>System → Stream target</i>: Dienst, (Server,) Key → <i>Save target</i>. Der Stream wechselt in wenigen Sekunden um; das Ziel aus dem Panel hat Vorrang vor <code>TWITCH_STREAM_KEY</code>.</td></tr>
+    <tr><td>Backups</td><td>Panel <i>Backup</i> (nächtlich, Download, Wiederherstellen) — die Dateien landen in <code>./backups</code>; aus der Shell: <code>docker compose exec -u www-data panel php backup.php create</code> (siehe <a href="#backup">Backup &amp; Wiederherstellung</a>)</td></tr>
+    <tr><td>Agent-Token (für ein zweites Panel)</td><td><code>docker compose exec wolftv cat /secrets/agent_token</code></td></tr>
+    <tr><td>Alles inkl. Daten löschen</td><td><code>docker compose down -v</code> — Vorsicht, das entfernt die Datenbank und alle Einstellungen</td></tr>
+  </table></div>
+  <p>Nur die Kamera, ohne Panel (Panel auf einem anderen Host): <a href="https://github.com/wolffileseu/WolfTV_Agent/tree/main/deploy/docker"><code>deploy/docker</code></a> im Agent-Repository — es veröffentlicht Port 8788 und gibt den Token in seinem Log aus.</p>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="panel">
+  <h2><span class="n">3</span>Web-Panel</h2>
+  <p class="lead">Für Weg A und B (bei Docker ist es schon dabei). Du brauchst nur einen PHP-Webhost mit MySQL und Cron; den Rest erledigt der Installer im Browser.</p>
+
+  <h3 id="upload">Hochladen</h3>
+  <ol class="steps">
+    <li><b>Herunterladen:</b> <code>wolftv-panel-v&lt;version&gt;.zip</code> aus dem <a href="https://github.com/wolffileseu/WolfTV_Web/releases/latest">neuesten Panel-Release</a>. Voraussetzungen: PHP 8.1+ mit <code>pdo_mysql</code>, <code>curl</code>, <code>mbstring</code> (und <code>zip</code> für Updates per Klick), MySQL oder MariaDB, Cron.</li>
+    <li><b>Hochladen:</b> den Ordner <code>wolftv-panel/</code>, z. B. nach <code>/var/www/wolftv-panel</code>, und lass eine (Sub-)Domain darauf zeigen. HTTPS wird dringend empfohlen.</li>
+    <li><b>Gib PHP Schreibrechte:</b>
+      <div class="code"><span class="lbl">Shell</span><button>Kopieren</button><pre>sudo chown -R www-data:www-data /var/www/wolftv-panel</pre></div></li>
+  </ol>
+  <div class="note"><b>nginx</b>Apache beachtet die mitgelieferten <code>.htaccess</code>-Dateien. Bei nginx trägst du das hier in den server-Block ein (der Installer prüft es):
+    <div class="code"><button>Kopieren</button><pre>location ~ ^/(config(\.example)?\.php|tick\.php|update\.php|inc/|data/|install/schema\.sql) { deny all; }</pre></div></div>
+
+  <h3 id="installer">Installer</h3>
+  <p>Öffne <code>https://your-panel/install/</code>. Es ist ein einziges Formular, jeder Teil hat einen <i>Test</i>-Button:</p>
+  <ol class="steps">
+    <li><b>Requirements</b> — behebe zuerst alles, was rot ist.</li>
+    <li><b>Database</b> — Host, Name, Benutzer, Passwort. Noch keine Datenbank? Hak <i>Create the database and user for me</i> an und gib einmalig einen MySQL-Admin-Zugang ein (wird nicht gespeichert).</li>
+    <li><b>Agent</b> — URL <code>http://STREAM_MACHINE_IP:8788</code> und der Token (Windows: aus <code>config.json</code>; Linux: wird vom Setup ausgegeben). <i>Test agent</i> muss OK melden.</li>
+    <li><b>Server source</b> — der Endpunkt für die Serverliste (Standard: der Tracker von wolffiles.eu).</li>
+    <li><b>Panel</b> — Zeitzone, Twitch-Kanalname, Cookies nur über HTTPS, Zeiten für die Automatik.</li>
+    <li><b>Admin account</b> — dann <b>Install</b>. Das legt die Tabellen an und schreibt <code>config.php</code>.</li>
+    <li><b>Abschlussseite</b> — zeigt die Cron-Zeile, prüft, dass <code>config.php</code> nicht aus dem Web erreichbar ist, und löscht <code>install/</code> mit einem Klick. Mach das.</li>
+  </ol>
+
+  <h3 id="cron">Cron</h3>
+  <p><code>tick.php</code> treibt die Rotation an, startet Events und sucht nach Updates — jede Minute, als Benutzer des Webservers:</p>
+  <div class="code"><span class="lbl">sudo crontab -u www-data -e</span><button>Kopieren</button><pre>* * * * * php /var/www/wolftv-panel/tick.php</pre></div>
+  <p>Shared Hosting: Trag denselben Befehl im Cron-Menü deines Hosters ein. Die Seite <i>Control</i> zeigt, wann der letzte Tick lief.</p>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="use">
+  <h2><span class="n">4</span>Erste Sendung</h2>
+  <p class="lead">Für alle drei Wege gleich.</p>
+  <ol class="steps">
+    <li><b>Rotation:</b> Füge ein paar Server hinzu (oder nimm die Liste des Trackers) und leg fest, wie lange jeder auf Sendung bleibt.</li>
+    <li><b>Control → Start</b> (oder <i>Rotate now</i>). Der Agent startet ET, verbindet es und startet den Stream — über OBS oder mit ffmpeg.</li>
+    <li><b>Twitch prüfen:</b> Bild und Ton. Die Control-Seite zeigt den Stream-Status; <i>Live feed / Players / Director</i> zeigen, was die Kamera sieht.</li>
+    <li><b>Benutzer:</b> Unter <i>Settings</i> legst du Operatoren (steuern den Stream) und Zuschauer (nur lesen) an.</li>
+  </ol>
+
+  <h3 id="gpu">Stream-Qualität &amp; Grafikkarte</h3>
+  <p><b>Panel → System → Stream quality</b> legt Auflösung (480p, 540p, 720p, 900p, 1080p, 1440p, 2160p), Bilder pro Sekunde, Bitrate und Encoder fest. Änderungen greifen live: ET wechselt die Größe, der Stream startet für ein paar Sekunden neu. Der Agent testet jeden Encoder einmal; <i>auto</i> nimmt den besten, der funktioniert.</p>
+  <div class="tblw"><table>
+    <tr><th>Rechner</th><th>Was passiert</th><th>Wähle</th></tr>
+    <tr><td>Linux / Docker, keine GPU</td><td>ET rendert auf der CPU, x264 kodiert</td><td>720p (4 Kerne)</td></tr>
+    <tr><td>Linux / Docker, Intel iGPU oder AMD</td><td>ET rendert auf der GPU (VirtualGL), VA-API kodiert</td><td>1080p</td></tr>
+    <tr><td>Linux / Docker, NVIDIA</td><td>ET rendert auf der GPU (VirtualGL), NVENC kodiert — NVIDIA-Treiber nötig</td><td>1080p oder mehr</td></tr>
+    <tr><td>Windows mit OBS</td><td>die Karte rendert, OBS kodiert; das Panel setzt Canvas-Größe und fps in OBS (Bitrate in OBS)</td><td>was die Karte schafft</td></tr>
+    <tr><td>Windows ohne OBS</td><td>die Karte rendert, ffmpeg kodiert mit NVENC, QuickSync oder AMF</td><td>was die Karte schafft</td></tr>
+  </table></div>
+  <p>Bitrate für Twitch: bis 6000 kbit/s. Das Panel schlägt pro Auflösung einen Wert vor.</p>
+  <ol class="steps">
+    <li><b>Proxmox: iGPU in die VM.</b> Intel bis zur 10. Generation: GVT-g (<code>intel_iommu=on i915.enable_gvt=1</code> auf dem Host, dann ein <i>mdev</i>-PCI-Gerät für die VM). Ab 11. Generation: SR-IOV. Jede Karte: komplettes PCI-Passthrough. In der VM muss <code>ls /dev/dri</code> ein <code>renderD128</code> zeigen.</li>
+    <li><b>Linux:</b> Führ <code>sudo ./wolftv-agent setup</code> noch einmal aus — es installiert VirtualGL und die Grafiktreiber. <b>Docker:</b> Kommentier den GPU-Block ein und starte <code>docker compose up -d</code>.</li>
+    <li><b>Panel → System → Stream quality → <i>Detect hardware again</i></b>, dann wähle die Auflösung.</li>
+  </ol>
+  <div class="note"><b>Windows in einer VM</b>braucht ein Display für ET: einen virtuellen Display-Treiber und Parsec o. Ä. — kein RDP (eine RDP-Sitzung hat keine GPU).</div>
+
+  <h3 id="overlay">Overlay</h3>
+  <p><b>Linux-Server und Docker</b> (und Windows ohne OBS): Der Agent zeichnet das Overlay selbst — Servername und Map oben links, den verfolgten Spieler unten links, das Logo oben rechts. Während ET den Server wechselt, läuft statt eines schwarzen Bilds oder Ladebildschirms ein Standby-Bild mit Logo, und Replays werden automatisch ein- und ausgeblendet. Text und Logo schaltest du unter <i>System → Stream quality</i> an oder aus. Eigene Bilder: Leg <code>logo.png</code> und/oder <code>standby.png</code> neben die <code>config.json</code> des Agents (Linux: <code>/opt/wolftv/agent/</code>, Docker: <code>docker compose cp logo.png wolftv:/data/agent/</code>) und schalte das Logo dann einmal aus und wieder an.</p>
+  <p><b>Windows mit OBS</b> nutzt das gestaltete Overlay des Panels als Browser-Quelle:</p>
+  <ol class="steps">
+    <li><b>Panel → Overlay:</b> Position, Farben, was angezeigt wird — und setz einen <b>Zugriffs-Token</b>: Ohne ihn kann jeder, der die Adresse kennt, das Overlay laden.</li>
+    <li><b>Kopier die Overlay-URL</b> (<code>https://your-panel/overlay.php?token=…</code>; bei mehreren Kameras hängt <code>&amp;cam=N</code> dran).</li>
+    <li><b>OBS → Szene <code>Live</code> → Quelle <i>Browser</i></b> mit dieser URL, Größe = Stream-Auflösung, über der Fensteraufnahme (Window Capture). Füg dieselbe Quelle zu <code>Live 2</code>…<code>Live 4</code> hinzu, wenn du Kamera-Winkel nutzt (<i>Add Existing</i>).</li>
+  </ol>
+
+  <h3 id="twitch">Twitch verbinden <span class="tag">optional</span></h3>
+  <p>Für automatische Stream-Titel, VOD-Marker, automatische Clips, die Zuschauerzahl in der Statistik und Nachrichten in den Twitch-Chat:</p>
+  <ol class="steps">
+    <li><b>Twitch-App, einmalig:</b> <a href="https://dev.twitch.tv/console/apps">dev.twitch.tv/console/apps</a> → <i>Register Your Application</i>, Kategorie <i>Broadcaster Suite</i>, OAuth Redirect URLs <code>https://your-panel/twitch-connect.php</code> (die genaue zeigt die System-Seite) und <code>http://localhost:3000</code>. Kopier die Client ID und erzeuge ein Client Secret.</li>
+    <li><b>Panel → System → Twitch:</b> Beides einfügen, <i>Save in the agent</i>.</li>
+    <li><b>Connect with Twitch:</b> Melde dich mit dem <b>Kanal</b>-Account an, <i>Authorize</i>. Greift sofort.</li>
+  </ol>
+  <p>Twitch akzeptiert nur <code>https://</code>-Redirect-URLs (oder localhost). Alternative auf einem Windows-PC: Tipp <code>twitch login</code> im Agent-Fenster ein.</p>
+
+  <h3 id="chat">Chat-Brücke <span class="tag">optional</span></h3>
+  <p>Zuschauer sehen den Ingame-Chat neben dem Stream und können ins Spiel schreiben; Twitch-Nutzer auch, mit <code>!say</code>.</p>
+  <ol class="steps">
+    <li><b>Panel → Chat:</b> <i>Bridge on</i>, der Twitch-Kanal, wer <code>!say</code> nutzen darf, Wartezeiten, gesperrte Wörter. <i>Save</i> — greift sofort.</li>
+    <li><b>Öffentliche Seite</b> <code>https://your-panel/watch.php</code>: Stream plus zusammengeführter Chat. Nachrichten von Besuchern erscheinen im Spiel als <code>[Web] name: text</code>.</li>
+    <li><b>Pro Server:</b> Die Seite <i>Rotation</i> hat für jeden Server einen Chat-Schalter (an/aus).</li>
+    <li><b>Moderation:</b> Die Chat-Seite listet, was gesendet wurde, mit Sperren. Alles, was ins Spiel geht, wird gedrosselt und von <code>;</code> und <code>"</code> befreit.</li>
+  </ol>
+  <div class="warn"><b>Server-Regeln</b>Die Kamera schreibt als Zuschauer auf dem Server von jemand anderem. Frag vorher die Admins und halt das Tempo niedrig.</div>
+
+  <h3 id="viewers">Clips, Zuschauer-Abstimmung, Statistik <span class="tag">optional</span></h3>
+  <p>Braucht Agent 1.9+ und Panel 1.7+. Vor Agent 1.9 verbunden? Klick noch einmal auf <i>Connect with Twitch</i> — Clips brauchen die neue Berechtigung <code>clips:edit</code>.</p>
+  <ol class="steps">
+    <li><b>Clips — Panel → Stats → Twitch clips:</b> <i>Make clips automatically</i>, ab welchem Moment (z. B. Triple Kill), höchstens einer alle paar Minuten, Link im Twitch-Chat. Der Agent clippt nur, was die Kamera gezeigt hat.</li>
+    <li><b>Zuschauer-Abstimmung — Panel → Rotation → Viewer vote:</b> <i>Let the viewers vote</i>, wie viele Minuten vor dem Wechsel, wie viele Auswahlmöglichkeiten. Zuschauer tippen <code>!vote 2</code> in den Twitch-Chat oder klicken auf der Watch-Seite; der Stream wechselt zum Gewinner. <i>Vote now</i> probiert es sofort aus. Braucht die Chat-Brücke mit Twitch-Kanal (siehe oben) und mindestens zwei weitere Server im Rotations-Pool.</li>
+    <li><b>Statistik — Panel → Stats:</b> wird vom Cron einmal pro Minute gefüllt; nichts einzurichten. Zuschauerzahlen brauchen ein verbundenes Twitch.</li>
+  </ol>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="check">
+  <h2><span class="n">5</span>Checkliste</h2>
+  <p class="lead">Wähl deinen Weg; die Seite merkt sich deine Haken in diesem Browser. <span class="progress" id="prog"></span></p>
+  <div class="pathsel" id="pathsel">
+    <button data-p="win">A · Windows + OBS</button><button data-p="lx">B · Linux-Server</button><button data-p="dk">C · Docker</button>
+  </div>
+  <ul class="check" id="checklist">
+    <li data-k="w1" data-p="win"><span class="box"></span><span>Client entpackt, <code>pak0/1/2.pk3</code> in <code>etmain</code>, <code>wolftv.exe</code> verbindet sich von Hand.</span></li>
+    <li data-k="w2" data-p="win"><span class="box"></span><span>VB-CABLE installiert, <code>CABLE Input</code> ist das Standardwiedergabegerät.</span></li>
+    <li data-k="w3" data-p="win"><span class="box"></span><span>OBS: WebSocket mit Passwort, Stream-Key, Szenen <code>Live</code> / <code>Replay</code> / <code>Standby</code>, Audioquelle <code>CABLE Output</code>.</span></li>
+    <li data-k="w4" data-p="win"><span class="box"></span><span><code>config.json</code>: Pfade, <code>obs_password</code>, Szenennamen, ein langer <code>token</code>; <code>cl_wtvPort</code> = Port von <code>pipe_addr</code>.</span></li>
+    <li data-k="w5" data-p="win"><span class="box"></span><span>Agent meldet <code>listening on 0.0.0.0:8788</code>; die Firewall lässt 8788 nur vom Webserver zu.</span></li>
+    <li data-k="w6" data-p="win"><span class="box"></span><span>Autostart-Aufgabe installiert; wird der Agent beendet, kommt er zurück, ohne dass der Stream abbricht.</span></li>
+    <li data-k="l1" data-p="lx"><span class="box"></span><span><code>wolftv-agent setup</code> durchgelaufen; Agent-URL und Token notiert.</span></li>
+    <li data-k="l2" data-p="lx"><span class="box"></span><span><code>systemctl status wolftv-agent</code> ist aktiv; das Log zeigt <code>stream audio: game sound</code>.</span></li>
+    <li data-k="l3" data-p="lx"><span class="box"></span><span>Die Firewall lässt 8788 nur vom Server des Panels zu.</span></li>
+    <li data-k="d1" data-p="dk"><span class="box"></span><span>Paks in <code>paks/</code>, Stream-Key und Kanal in <code>docker-compose.yml</code>.</span></li>
+    <li data-k="d2" data-p="dk"><span class="box"></span><span><code>docker compose ps</code>: <code>db</code>, <code>wolftv</code>, <code>panel</code> laufen; Admin-Passwort geändert.</span></li>
+    <li data-k="d3" data-p="dk"><span class="box"></span><span>Im Internet: TLS-Proxy vor Port 8080.</span></li>
+    <li data-k="p1" data-p="win lx"><span class="box"></span><span>Panel-Installer fertig, alle Tests grün, <code>install/</code> gelöscht, Cron startet <code>tick.php</code>.</span></li>
+    <li data-k="p2" data-p="win"><span class="box"></span><span>Overlay-Browser-Quelle in der Szene <code>Live</code>.</span></li>
+    <li data-k="p3" data-p="win lx dk"><span class="box"></span><span>Stream-Qualität eingestellt (System-Seite) — 720p ohne GPU.</span></li>
+    <li data-k="p4" data-p="win lx dk"><span class="box"></span><span>Control → Start: ET verbindet sich, Twitch zeigt Bild <b>und</b> Ton.</span></li>
+  </ul>
+</section>
+
+<!-- ============================================================ troubleshooting -->
+<section id="troubleshooting">
+  <h2><span class="n">?</span>Fehlersuche</h2>
+  <p class="lead">Das Panel zeigt den genauen Fehler des Agents. Such ihn unten.</p>
+
+  <h3>Panel ↔ Agent</h3>
+  <details class="fix"><summary>"the agent rejected the panel's token (HTTP 401)"</summary><div class="body">
+    <p>Der Agent-Token im Panel und der <code>token</code> des Agents stimmen nicht überein. Kopier den Wert aus <code>config.json</code> in <i>Settings → Agent token</i> im Panel. Nach einer Token-Änderung in <code>config.json</code> muss der Agent neu starten. Achte auf Leerzeichen.</p>
+  </div></details>
+  <details class="fix"><summary>"Agent unreachable" / Zeitüberschreitung / abgelehnt</summary><div class="body">
+    <ul>
+      <li>Läuft der Agent und lauscht er auf <code>0.0.0.0:8788</code> (nicht <code>127.0.0.1</code>)?</li>
+      <li>Firewall: eingehend TCP 8788 von der <i>ausgehenden</i> IP des Webservers (Shared Hosting nutzt oft eine andere)?</li>
+      <li>Teste mit <code>curl -H "Authorization: Bearer TOKEN" http://IP:8788/status</code> <i>vom Webserver aus</i>.</li>
+      <li>Docker: <code>docker compose logs wolftv</code> — der Kamera-Container muss laufen.</li>
+    </ul>
+  </div></details>
+  <details class="fix"><summary>"blocked by a Cloudflare challenge" (Serverliste)</summary><div class="body">
+    <p>Der Tracker von wolffiles.eu beantwortet Rechenzentrums-IPs manchmal mit einer Browser-Challenge. Versuch es später noch einmal, bitte das wolffiles.eu-Team, die IP deines Servers freizugeben, und füg bis dahin Server von Hand zur Rotation hinzu.</p>
+  </div></details>
+  <details class="fix"><summary>Rotation geht nicht weiter / Events starten nicht</summary><div class="body">
+    <p>Der Cron-Job läuft nicht. Prüf <code>crontab -u www-data -l</code> und starte <code>sudo -u www-data php /var/www/wolftv-panel/tick.php</code> von Hand. Bei Docker erledigt das der Panel-Container selbst.</p>
+  </div></details>
+
+  <h3>Bild und Ton</h3>
+  <details class="fix"><summary>Kein Ton im Stream</summary><div class="body">
+    <p><b>Windows + OBS:</b> Standardwiedergabegerät <code>CABLE Input</code>; <code>audio_input</code> ist der Name der OBS-Quelle, die <code>CABLE Output</code> aufnimmt. <b>Windows ohne OBS:</b> <code>audio_input</code> muss zum Namen des Aufnahmegeräts passen (<code>CABLE Output</code>). <b>Linux / Docker:</b> <code>/status</code> → <code>stream.audio</code> (auch im Agent-Log, <code>stream audio:</code>) nennt den Grund — meist fehlt PulseAudio: Setup noch einmal ausführen oder das Image neu bauen.</p>
+  </div></details>
+  <details class="fix"><summary>Stream ist schwarz (Linux / Docker)</summary><div class="body">
+    <p>ffmpeg nimmt das ET-Fenster ab der linken oberen Ecke des virtuellen Bildschirms auf. Das Setup legt ET mit <code>r_windowLocation 0,1,1</code> in <code>et_args</code> dorthin; einer alten, von Hand erstellten Config kann das fehlen. Schau dir den Bildschirm mit <code>x11vnc</code> an.</p>
+  </div></details>
+  <details class="fix"><summary>"does not fit the virtual screen" bei der Wahl der Auflösung</summary><div class="body">
+    <p>Installationen vor Agent 1.5 haben einen virtuellen Bildschirm, der nur so groß ist wie ihre erste Auflösung. Führ <code>sudo ./wolftv-agent setup</code> noch einmal aus (neue Installationen bekommen einen 4K-Bildschirm) oder bau das Docker-Image neu.</p>
+  </div></details>
+  <details class="fix"><summary>1080p ruckelt / niedrige fps</summary><div class="body">
+    <p>Ohne GPU zeichnet und kodiert die CPU alles — nimm 720p. Mit GPU prüf <i>System → Stream quality</i>: <i>rendering</i> muss die GPU nennen (nicht "software OpenGL"), und der Encoder sollte nicht x264 sein. Sonst nach der Treiberinstallation <i>Detect hardware again</i>.</p>
+  </div></details>
+  <details class="fix"><summary>Ein Encoder zeigt "not available here"</summary><div class="body">
+    <p>Der Agent hat ihn ausprobiert, und es ging schief: Treiber fehlt (NVIDIA-Treiber, <code>intel-media-va-driver</code>), kein Zugriff auf <code>/dev/dri</code> (Docker: <code>devices</code>-Block; Linux: nach dem Setup läuft der Agent in den Gruppen <code>video</code>/<code>render</code>) oder ein ffmpeg-Build ohne ihn. <i>auto</i> weicht dann auf x264 aus.</p>
+  </div></details>
+  <details class="fix"><summary>OBS zeigt ein schwarzes Fenster / Szene wechselt nicht</summary><div class="body">
+    <p>Aufnahmemethode <i>Windows 10 (1903 and up)</i> und <code>WolfTV-1</code> neu auswählen; der Titel muss zu <code>cl_wtvTitle</code> passen. Bei Szenennamen zählt Groß-/Kleinschreibung, und sie müssen zu <code>scene_live</code> / <code>scene_replay</code> / <code>scene_standby</code> passen.</p>
+  </div></details>
+
+  <h3>Spiel-Client</h3>
+  <details class="fix"><summary>Der Agent findet oder startet ET nicht</summary><div class="body">
+    <p><code>et_path</code> muss der volle Pfad zu <code>wolftv.exe</code> sein (doppelte Backslashes), <code>et_exe_name</code> sein Dateiname.</p>
+  </div></details>
+  <details class="fix"><summary>"pipe"-Fehler / der Agent verbindet sich nie mit ET</summary><div class="body">
+    <p><code>cl_wtvPort</code> in <code>et_args</code> muss der Port von <code>pipe_addr</code> sein. Ein anderes Programm auf 8790? Wähl an beiden Stellen einen freien Port.</p>
+  </div></details>
+  <details class="fix"><summary>"Bad GUID: Duplicate etkey" nach einem Neustart des ganzen Rechners oder Containers</summary><div class="body">
+    <p>Der Server hält noch die vorherige Sitzung der Kamera. Nach seinem Timeout gibt er sie frei; ein Neustart nur des Agents löst das nie aus (ET läuft weiter). Dauert es an, wechsel auf einen anderen Server und komm später zurück.</p>
+  </div></details>
+  <details class="fix"><summary>Replays scheitern mit einem Checksum- oder "demo not found"-Fehler</summary><div class="body">
+    <p><code>replay_demo_dir</code> muss gleich <code>cl_wtvDemoPath</code> sein (Standard <code>wtvdemos</code>), <code>cl_wtvDemo 1</code> muss in <code>et_args</code> stehen. Teste mit <code>wolftv-agent.exe -dry-run</code>.</p>
+  </div></details>
+  <details class="fix"><summary>Spiel stürzt direkt nach dem Betreten eines Servers mit altem Mod ab</summary><div class="body">
+    <p>Manche sehr alten Mods lehnen die ET:Legacy-2.86-Engine ab. Nimm diese Server aus der Rotation; der Watchdog startet ET neu, und die Rotation läuft weiter.</p>
+  </div></details>
+  <details class="fix"><summary>Chat: nichts aus dem Spiel / Twitch "read only"</summary><div class="body">
+    <p>Der Spiel-Chat braucht Client 1.4+ und Agent 1.3+. "Read only": Twitch ist nicht mit Chat-Rechten verbunden — auf der System-Seite noch einmal <i>Connect with Twitch</i>.</p>
+  </div></details>
+  <details class="fix"><summary>Etwas hängt — was macht der Agent?</summary><div class="body">
+    <p>Antwortet ET nicht mehr, beendet der Agent es und startet es neu. Hängt der Agent selbst, schreibt er <code>hang-&lt;time&gt;.log</code> und beendet sich; Autostart, systemd oder Docker starten ihn neu, und er hängt sich wieder an das laufende ET und den Stream. Mit <code>alert_webhook_url</code> landet jeder Vorfall in Discord.</p>
+  </div></details>
+</section>
+
+<section id="updates">
+  <h2><span class="n">↻</span>Updates</h2>
+  <div class="tblw"><table>
+    <tr><th>Teil</th><th>Windows</th><th>Linux-Server</th><th>Docker</th></tr>
+    <tr><td><b>Agent</b></td><td colspan="3">Panel <i>System → Install</i> (oder <code>update install</code> im Agent-Fenster). Er prüft den Download, tauscht die Datei aus und startet neu — der Stream läuft weiter. <code>"update_mode": "auto"</code> macht das von allein.</td></tr>
+    <tr><td><b>Panel</b></td><td colspan="3">Admins sehen einen Hinweis, sobald ein Release da ist: <i>System → Install panel</i>. <code>config.php</code> und <code>data/</code> werden nie angefasst.</td></tr>
+    <tr><td><b>Client</b></td><td>Sendung stoppen, das neue Release über den Client-Ordner entpacken, wieder starten</td><td><code>sudo ./wolftv-agent setup</code> noch einmal (behält deine Config)</td><td><code>docker compose restart wolftv</code> — holt beim Start einen neueren Client</td></tr>
+    <tr><td><b>Systempakete / Image</b></td><td>—</td><td>die Updates deiner Distribution</td><td><code>docker compose build --pull &amp;&amp; docker compose up -d</code></td></tr>
+  </table></div>
+</section>
+
+<section id="backup">
+  <h2><span class="n">⛁</span>Backup &amp; Wiederherstellung</h2>
+  <p class="lead">Ein Zip enthält alles, was du eingerichtet hast: die Datenbank des Panels (Server, Events, Benutzer, Einstellungen, Chat, Statistik) und die Einstellungen des Agents (Stream-Ziel und -Qualität, Chat, Twitch-Verbindung, Clips, eigenes Logo). Braucht Panel 1.8+ und Agent 1.10+.</p>
+  <ol class="steps">
+    <li><b>Panel → Backup → Nightly backup:</b> <i>every night at 04:27</i>, die letzten 7 behalten, <i>with the agent's settings</i> → <i>Save</i>. <i>Make a backup now</i> macht sofort eins.</li>
+    <li><b>Bewahr eine Kopie woanders auf:</b> <i>Download</i> — das Zip enthält Passwörter und Schlüssel, heb es sicher auf.</li>
+    <li><b>Wiederherstellen:</b> <i>Restore…</i> neben einem Backup (oder vorher eins per <i>Upload</i> hochladen), auswählen, was wiederhergestellt wird, <code>RESTORE</code> eintippen. Die aktuelle Datenbank wird vorher gesichert; der Agent behält seinen Token und startet neu, der Stream läuft weiter. Danach gelten die Benutzer und Passwörter aus dem Backup.</li>
+  </ol>
+  <div class="tblw"><table>
+    <tr><th>Wo die Backups liegen</th><th></th></tr>
+    <tr><td>Docker-Paket</td><td><code>./backups</code> neben <code>docker-compose.yml</code> — übersteht <code>docker compose down -v</code></td></tr>
+    <tr><td>Eigener Webserver</td><td><code>data/panel-backups/</code> im Panel-Ordner</td></tr>
+  </table></div>
+  <p><b>Umzug auf einen neuen Server:</b> Ganz normal installieren (Docker: <code>docker compose up -d</code>), das Zip in den Backup-Ordner kopieren (oder hochladen), <i>Restore…</i>. Hak <i>including the agent's config.json</i> nur an, wenn die neue Kamera dieselbe Art Rechner ist — die Pfade unter Windows und Linux/Docker unterscheiden sich.</p>
+  <div class="code"><span class="lbl">Aus einer Shell (Docker: <code>docker compose exec -u www-data panel</code> davorsetzen)</span><button>Kopieren</button><pre>php backup.php list
+php backup.php create
+php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
+  <div class="warn"><b>Docker-Paket vor Panel 1.8</b>Füg die Zeile <code>- ./backups:/var/www/html/data/panel-backups</code> unter <code>volumes:</code> des Dienstes <code>panel</code> hinzu (die aktuelle <code>docker-compose.yml</code> hat sie schon), dann <code>docker compose build --pull &amp;&amp; docker compose up -d</code> — das neue Image erlaubt auch große Uploads.</div>
+</section>
+
+<section id="cameras">
+  <h2><span class="n">⧉</span>Mehrere Kameras</h2>
+  <p class="lead">Ein Panel kann mehrere Kameras steuern — jede Kamera ist ein eigener Agent mit eigenem ET-Client: ein anderer PC, ein anderer Docker-Host, ein anderer Twitch-Kanal. Jede Kamera hat ihre eigene Rotation, eigene Events, Zuschauer-Abstimmung, Overlay, Chat-Seite, Statistik und ihren eigenen Twitch-Kanal; Benutzer, Einstellungen und Backups teilen sich alle. Du brauchst Panel 1.9+ (Agent 1.10.1+ für die Vorschau einer Kamera, die noch nicht streamt).</p>
+  <ol class="steps">
+    <li><b>Installiere die zweite Kamera</b> genau wie die erste (<a href="#windows">Windows</a>, <a href="#linux">Linux</a> oder <a href="#docker">Docker</a>). Merk dir ihren <b>Token</b>: das ist der <code>token</code> in ihrer <code>config.json</code>; beim Docker-Paket: <code>docker compose exec wolftv cat /secrets/agent_token</code>.</li>
+    <li><b>Mach sie für das Panel erreichbar:</b> Öffne Port <code>8788</code> auf diesem Rechner nur für die IP des Panels (Firewall). Docker-Paket auf einem anderen Host: Ergänze <code>ports: ["8788:8788"]</code> beim Service <code>wolftv</code>.</li>
+    <li><b>Panel → Settings → Cameras → Add a camera:</b> Name, <code>http://&lt;host&gt;:8788</code>, Token, Twitch-Kanal (optional) → <i>Add camera</i>. Das Panel prüft sofort, ob der Agent antwortet.</li>
+    <li><b>Wähl die Kamera</b> in der Kameraliste oben im Menü aus (der Punkt zeigt, ob sie auf Sendung ist; am Handy: ☰). Jede Seite zeigt und steuert jetzt diese Kamera — richte Rotation, Overlay und Stream-Ziel so ein wie bei der ersten.</li>
+  </ol>
+  <div class="tblw"><table>
+    <tr><th>Pro Kamera</th><th></th></tr>
+    <tr><td>Zuschauer-Seite</td><td><code>watch.php?cam=2</code></td></tr>
+    <tr><td>OBS-Overlay</td><td>die URL auf der Seite <i>Overlay</i>, während Kamera 2 ausgewählt ist (endet auf <code>&amp;cam=2</code>)</td></tr>
+    <tr><td>Cron</td><td>nichts hinzuzufügen — die eine <code>tick.php</code>-Zeile bedient alle Kameras</td></tr>
+    <tr><td>Backup</td><td>enthält die Einstellungen der Agents aller Kameras</td></tr>
+  </table></div>
+  <p>Kamera 1 ist immer der Agent aus <i>Settings → Agent URL / token</i>. Wenn du eine Kamera löschst, entfernt das Panel ihre Events, Statistiken und Einstellungen; der Agent selbst läuft weiter.</p>
+</section>
+
+<section id="angles">
+  <h2><span class="n">⊞</span>Kamera-Winkel</h2>
+  <p class="lead">Eine Übertragung, bis zu vier Kameras auf dem <b>gleichen Server</b>: Neben seinem Live-ET startet der Agent weitere WolfTV-Clients als Zuschauer, die jeweils einem anderen Spieler folgen, und schneidet zwischen ihnen — ein harter Schnitt auf eine Kamera, die schon bei der Action ist, dazu Bild im Bild (PiP). Du brauchst Agent 1.11+ und Panel 1.11+. (<a href="#cameras">Mehrere Kameras</a> weiter oben sind getrennte Übertragungen.)</p>
+  <ol class="steps">
+    <li><b>Panel → Show → Angles:</b> <i>Cameras</i> 2, 3 oder 4 (Admin), Haken bei <i>Director cuts between the angles</i> → <i>Save</i>. Nach ein paar Sekunden startet der Agent die zusätzlichen Clients (<code>WolfTV-A2</code>, <code>WolfTV-A3</code>, …) auf dem Server, der gerade läuft; die Multiview zeigt jeden davon.</li>
+    <li><b>Mit OBS:</b> Leg pro Winkel eine Szene an — <code>Live 2</code>, <code>Live 3</code>, <code>Live 4</code> — jede mit einer <i>Fensteraufnahme (Window Capture)</i> des Fensters <code>WolfTV-A2</code>, <code>WolfTV-A3</code>, <code>WolfTV-A4</code> (gleiche Größe und Filter wie in <code>Live</code>), dazu die Tonquelle <code>CABLE Output</code> und dein Overlay (<i>Vorhandene hinzufügen (Add Existing)</i> — nur Winkel 1 hat Ton). Bild im Bild setzt der Agent selbst in die Szene auf Sendung (Agent 1.12+). Andere Szenennamen: <code>scene_angles</code> in der <code>config.json</code>.</li>
+    <li><b>Ohne OBS</b> (Linux / Docker, der Agent streamt selbst): nichts einzurichten — der Agent legt das Fenster auf Sendung auf das Bild, das er aufnimmt, und zeichnet Bild im Bild selbst.</li>
+  </ol>
+  <figure class="shot"><a href="../assets/shots/angles.webp"><img src="../assets/shots/angles.webp" alt="Panel: Seite Angles — drei Kameras, Winkel 3 auf Sendung, Winkel 2 als Bild im Bild" loading="lazy" width="1600" height="1000"></a>
+    <figcaption>Show → Angles: jede Kamera klein, <i>On air</i> schneidet, <i>PiP</i> zeigt eine klein in der Ecke</figcaption></figure>
+  <div class="tblw"><table>
+    <tr><th>Gut zu wissen</th><th></th></tr>
+    <tr><td>Ton</td><td>nur von Winkel 1 (dem Live-ET)</td></tr>
+    <tr><td>Server-Slots</td><td>jeder Winkel ist ein weiterer Zuschauer auf dem Server</td></tr>
+    <tr><td>Rechner</td><td>jeder Winkel braucht etwa so viel CPU/GPU und RAM wie der Live-ET (720p auf einer starken CPU, mehr mit GPU)</td></tr>
+    <tr><td>Ports</td><td>Pipes <code>8800</code>–<code>8802</code> auf <code>127.0.0.1</code> (<code>angle_pipe_base</code>), nichts zu öffnen</td></tr>
+    <tr><td>Dateien</td><td>WolfTV-Client 1.5+: Die Winkel nutzen den Ordner des Live-ET, jeder mit eigener Key-Datei (<code>etmain/etkey-a2</code> …) — kein zusätzlicher Speicherplatz. Ältere Clients: eigene Ordner <code>angles/a2</code> … neben der <code>config.json</code> (Mods verlinkt, nach dem Client-Update löschbar)</td></tr>
+    <tr><td>Windows ohne OBS</td><td>nicht unterstützt — nimm OBS</td></tr>
+  </table></div>
+</section>
+
+<section id="ettv">
+  <h2><span class="n">📡</span>TV-Server (ETTV)</h2>
+  <p class="lead">ET:Legacy-Server können ein Match an einen <b>TV-Server</b> weitergeben: Der TV-Server betritt den Spielserver als ein einziger Slot und bekommt das ganze Spiel; WolfTV verbindet sich dann stattdessen mit dem TV-Server. Die Kameras und alle <a href="#angles">Kamera-Winkel</a> funktionieren dort wie auf einem normalen Server und belegen keine Spieler-Slots auf dem Spielserver. Du brauchst WolfTV-Client 1.5+ und ET:Legacy auf beiden Servern.</p>
+  <ol class="steps">
+    <li><b>Spielserver</b> (macht dessen Admin, <code>server.cfg</code>): <code>set sv_etltv_maxslaves 1</code> und <code>set sv_etltv_password "secret"</code>.</li>
+    <li><b>TV-Server</b>: ein dedizierter ET:Legacy-Server mit dem Mod <code>legacy</code> (der bringt <code>tvgame.mp.*</code> mit), gestartet mit <code>+set net_port 27961 +set fs_game legacy +tv connect &lt;gameserver:port&gt; secret</code>. Hat der Spielserver ein Beitritts-Passwort (<code>g_password</code>), häng es als drittes Wort an: <code>+tv connect &lt;gameserver:port&gt; secret gamepassword</code>.</li>
+    <li><b>Panel:</b> <i>Control → Manual switch</i> mit <code>ip:port</code> des TV-Servers, oder ein <i>Event</i> für ein Match — mit Passwort im Passwortfeld, falls der TV-Server eins hat (<code>g_password</code> auf dem TV-Server = Zuschauer-Passwort). (Die automatische Rotation wählt aus der Serverliste von wolffiles.eu; ein TV-Server ist nur dabei, wenn er dort gelistet ist.)</li>
+  </ol>
+  <div class="tblw"><table>
+    <tr><th>Gut zu wissen</th><th></th></tr>
+    <tr><td>Bild</td><td>der TV-Server zeigt sein eigenes HUD (beide Teams, Spieler-Panels)</td></tr>
+    <tr><td>Chat</td><td>der Chat der Spieler kommt im Panel und auf Twitch an; was die Zuschauer-Seite oder Twitch-<code>!say</code> schickt, landet nur auf dem TV-Server, nicht bei den Spielern</td></tr>
+    <tr><td>Serverlisten</td><td>ein TV-Server listet seine Zuschauer (die Kameras), nicht die Spieler</td></tr>
+    <tr><td>Mods</td><td>getestet mit dem Mod <code>legacy</code>; Spielserver mit anderen Mods sind ungetestet</td></tr>
+  </table></div>
+
+  <h3 id="passwords">Server mit Passwort</h3>
+  <p>Spielserver und TV-Server mit Passwort funktionieren wie jeder andere Server (Agent 1.12+, Panel 1.12+):</p>
+  <ol class="steps">
+    <li><b>Panel → Rotation → Server passwords:</b> Adresse + Passwort → <i>Store</i>. Oder tipp das Passwort ins Passwortfeld von <i>Control → Manual switch</i> oder eines neuen Events — dann wird es für diese Adresse ebenfalls gespeichert.</li>
+    <li><b>Das war's:</b> Jeder Wechsel auf diese Adresse — manuell, per Event, Rotation oder Zuschauer-Abstimmung — schickt das Passwort mit; die Live-Kamera und alle Winkel verbinden sich damit. Die Rotation nimmt auch einen gesperrten Server aus der Serverliste, sobald sein Passwort gespeichert ist.</li>
+  </ol>
+  <div class="tblw"><table>
+    <tr><th>Gut zu wissen</th><th></th></tr>
+    <tr><td>Sicherheit</td><td>ein gespeichertes Passwort wird nie wieder angezeigt (<i>Remove</i> vergisst es); der Agent gibt es über seine lokale Pipe an ET weiter, nicht über die Kommandozeile, so können andere Benutzer des PCs es nicht in der Prozessliste lesen</td></tr>
+    <tr><td>Zeichen</td><td>bis zu 64, Buchstaben, Ziffern und Sonderzeichen — ohne <code>"</code>, <code>;</code> und <code>\</code></td></tr>
+    <tr><td>Falsches Passwort</td><td>die Kamera bleibt <i>disconnected</i> und versucht es immer wieder — speichere das richtige und wechsle erneut</td></tr>
+  </table></div>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <img src="../assets/powered.png" alt="Powered by WolfTV">
+  WolfTV von Wahke &amp; dem <a href="https://wolffiles.eu">Wolffiles.eu</a>-Team ·
+  <a href="https://github.com/wolffileseu/WolfTV_Client">Client</a> ·
+  <a href="https://github.com/wolffileseu/WolfTV_Agent">Agent</a> ·
+  <a href="https://github.com/wolffileseu/WolfTV_Web">Panel</a> ·
+  <a href="https://github.com/wolffileseu/WolfTV">diese Anleitung</a><br>
+  Wolfenstein: Enemy Territory ist eine Marke der jeweiligen Inhaber. WolfTV basiert auf <a href="https://www.etlegacy.com">ET: Legacy</a> (GPLv3).
+</footer>
+
+<script>
+// language switch keeps the section (#anchor)
+document.querySelectorAll('.top .lang').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault(); location.href = a.getAttribute('href') + location.hash;
+}));
+// copy buttons
+document.querySelectorAll('.code button').forEach(b => b.addEventListener('click', () => {
+  const t = b.parentElement.querySelector('pre').innerText;
+  navigator.clipboard.writeText(t).then(() => {
+    b.textContent = 'Kopiert'; b.classList.add('done');
+    setTimeout(() => { b.textContent = 'Kopieren'; b.classList.remove('done'); }, 1400);
+  });
+}));
+// checklist with localStorage, filtered by the chosen way
+const KEY = 'wolftv-guide-check', PKEY = 'wolftv-guide-path';
+let done = {}, path = 'win';
+try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); path = localStorage.getItem(PKEY) || 'win'; } catch (e) {}
+const items = [...document.querySelectorAll('#checklist li')];
+const shown = () => items.filter(li => li.dataset.p.split(' ').includes(path));
+const prog = () => { const v = shown(); document.getElementById('prog').textContent = v.filter(li => done[li.dataset.k]).length + ' / ' + v.length; };
+const setPath = p => {
+  path = p;
+  document.querySelectorAll('#pathsel button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  items.forEach(li => li.classList.toggle('hide', !li.dataset.p.split(' ').includes(p)));
+  try { localStorage.setItem(PKEY, p); } catch (e) {}
+  prog();
+};
+document.querySelectorAll('#pathsel button').forEach(b => b.addEventListener('click', () => setPath(b.dataset.p)));
+items.forEach(li => {
+  if (done[li.dataset.k]) li.classList.add('done');
+  li.addEventListener('click', () => {
+    done[li.dataset.k] = !done[li.dataset.k];
+    li.classList.toggle('done', !!done[li.dataset.k]);
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+    prog();
+  });
+});
+setPath(path);
+// highlight current section in the sidebar and top nav
+const links = [...document.querySelectorAll('#toc a, .top nav a')];
+const targets = [...new Set(links.map(a => a.getAttribute('href')))].map(h => document.querySelector(h)).filter(Boolean);
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-80px 0px -70% 0px' });
+targets.forEach(t => obs.observe(t));
+</script>
+</body>
+</html>
