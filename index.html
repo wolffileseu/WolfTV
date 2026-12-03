@@ -824,7 +824,7 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <li><b>Install the second camera</b> like the first one (<a href="#windows">Windows</a>, <a href="#linux">Linux</a> or <a href="#docker">Docker</a>). Note its <b>token</b>: the <code>token</code> in its <code>config.json</code>; Docker package: <code>docker compose exec wolftv cat /secrets/agent_token</code>.</li>
     <li><b>Make it reachable from the panel:</b> port <code>8788</code> of that machine open for the panel's IP only (firewall). Docker package on another host: add <code>ports: ["8788:8788"]</code> to its <code>wolftv</code> service.</li>
     <li><b>Panel → Settings → Cameras → Add a camera:</b> name, <code>http://&lt;host&gt;:8788</code>, token, Twitch channel (optional) → <i>Add camera</i>. The panel checks at once whether the agent answers.</li>
-    <li><b>Pick the camera</b> in the switcher at the top (PC: next to the menu, phone: below it). Every page now shows and drives that camera — set up its rotation, overlay and stream target like the first one.</li>
+    <li><b>Pick the camera</b> in the camera list on top of the menu (the dot shows whether it is on air; phone: ☰). Every page now shows and drives that camera — set up its rotation, overlay and stream target like the first one.</li>
   </ol>
   <div class="tblw"><table>
     <tr><th>Per camera</th><th></th></tr>
