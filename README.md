@@ -16,7 +16,7 @@ A 24/7 Wolfenstein: Enemy Territory broadcast on Twitch, made of three parts:
 
 Step by step: overview, stream PC (client, OBS, obs-websocket, scenes), agent
 (`config.json`, token, firewall, autostart), web panel (upload, installer,
-cron, overlay), a checklist and troubleshooting.
+cron, overlay, chat bridge), a checklist and troubleshooting.
 
 This repository only holds the guide (`index.html`, served by GitHub Pages
 from `main`). The code and releases live in the three repositories above.
