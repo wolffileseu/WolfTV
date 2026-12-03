@@ -135,6 +135,16 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
 .pathsel button { background: var(--card); color: var(--dim); border: 1px solid var(--line); border-radius: 8px; padding: 7px 13px; font: 600 14px system-ui; cursor: pointer; }
 .pathsel button.on { color: #fff; background: var(--brand); border-color: var(--brand); }
 .check li.hide { display: none; }
+/* screenshots */
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin: 18px 0; }
+.shots figure, figure.shot { margin: 0; }
+.shots a, figure.shot a { display: block; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg2); }
+.shots img, figure.shot img { display: block; width: 100%; height: auto; }
+.shots a:hover, figure.shot a:hover { border-color: var(--brand); }
+.shots figcaption, figure.shot figcaption { color: var(--dim); font-size: 14px; margin-top: 6px; }
+.shots figure.phone a { background: var(--bg); }
+.shots figure.phone img { width: auto; max-width: 100%; max-height: 420px; margin: 0 auto; }
+figure.shot { margin: 18px 0; max-width: 900px; }
 </style>
 </head>
 <body>
@@ -169,6 +179,7 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
   <li><a href="#overview">1 · Overview</a></li>
   <li class="sub"><a href="#parts">The three parts</a></li>
   <li class="sub"><a href="#choose">Choose your way</a></li>
+  <li class="sub"><a href="#tour">Screenshots</a></li>
   <li><a href="#windows">2A · Windows + OBS</a></li>
   <li class="sub"><a href="#client">Client</a></li>
   <li class="sub"><a href="#audio">Sound cable</a></li>
@@ -357,6 +368,27 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
 </section>
 
 <!-- ============================================================ 2A -->
+<section id="tour">
+  <h2><span class="n">▣</span>Screenshots</h2>
+  <p class="lead">What it looks like: the stream the viewers see and the web panel that runs it. Taken from a test setup (Docker, ET:Legacy test server with two players, agent streaming without OBS). Click a picture for full size.</p>
+  <figure class="shot"><a href="assets/shots/stream.webp"><img src="assets/shots/stream.webp" alt="The broadcast: game picture with server name and map at the top, the WolfTV logo, the followed player at the bottom and a second camera as picture in picture" loading="lazy" width="1280" height="720"></a>
+    <figcaption>The broadcast — overlay with server, map and player, a second camera angle as picture in picture (agent stream, no OBS)</figcaption></figure>
+  <div class="shots">
+    <figure><a href="assets/shots/control.webp"><img src="assets/shots/control.webp" alt="Panel: Control page" loading="lazy" width="1600" height="1000"></a><figcaption><b>Control</b> — what is on air, client, sound, system, server pool</figcaption></figure>
+    <figure><a href="assets/shots/angles.webp"><img src="assets/shots/angles.webp" alt="Panel: Angles page with three camera pictures" loading="lazy" width="1600" height="1000"></a><figcaption><b>Angles</b> — multiview of the cameras, cut, picture in picture</figcaption></figure>
+    <figure><a href="assets/shots/preview.webp"><img src="assets/shots/preview.webp" alt="Panel: Preview page" loading="lazy" width="1600" height="1000"></a><figcaption><b>Preview</b> — the picture on air and the sound level</figcaption></figure>
+    <figure><a href="assets/shots/chat.webp"><img src="assets/shots/chat.webp" alt="Panel: Chat page" loading="lazy" width="1600" height="1000"></a><figcaption><b>Chat</b> — game, web and Twitch chat in one place</figcaption></figure>
+    <figure><a href="assets/shots/director.webp"><img src="assets/shots/director.webp" alt="Panel: Director page" loading="lazy" width="1600" height="1000"></a><figcaption><b>Director</b> — auto-replay and tuning</figcaption></figure>
+    <figure><a href="assets/shots/replay.webp"><img src="assets/shots/replay.webp" alt="Panel: Replay page" loading="lazy" width="1600" height="1000"></a><figcaption><b>Replay</b> — scenes and the recorded demo segments</figcaption></figure>
+    <figure><a href="assets/shots/rotation.webp"><img src="assets/shots/rotation.webp" alt="Panel: Rotation page" loading="lazy" width="1600" height="1000"></a><figcaption><b>Rotation</b> — whitelist, viewer vote, chat per server</figcaption></figure>
+    <figure><a href="assets/shots/stats.webp"><img src="assets/shots/stats.webp" alt="Panel: Stats page" loading="lazy" width="1600" height="1000"></a><figcaption><b>Stats</b> — time on air, servers, maps, players on camera</figcaption></figure>
+    <figure><a href="assets/shots/overlay.webp"><img src="assets/shots/overlay.webp" alt="Panel: Overlay settings" loading="lazy" width="1600" height="1000"></a><figcaption><b>Overlay</b> — the OBS browser source</figcaption></figure>
+    <figure><a href="assets/shots/system.webp"><img src="assets/shots/system.webp" alt="Panel: System page" loading="lazy" width="1600" height="1000"></a><figcaption><b>System</b> — updates, stream target, stream quality</figcaption></figure>
+    <figure class="phone"><a href="assets/shots/phone-control.webp"><img src="assets/shots/phone-control.webp" alt="Panel on a phone: Control page" loading="lazy" width="390" height="844"></a><figcaption>On the phone — Control</figcaption></figure>
+    <figure class="phone"><a href="assets/shots/phone-angles.webp"><img src="assets/shots/phone-angles.webp" alt="Panel on a phone: Angles page" loading="lazy" width="390" height="844"></a><figcaption>On the phone — Angles</figcaption></figure>
+  </div>
+</section>
+
 <section id="windows">
   <h2><span class="n">A</span>Windows PC with OBS</h2>
   <p class="lead">The stream PC renders the game, OBS composes and streams. It needs a real desktop session — ET and OBS do not run as a Windows service. Linux with a desktop and OBS works the same way, with Linux paths.</p>
@@ -846,6 +878,8 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <li><b>With OBS:</b> add one scene per angle — <code>Live 2</code>, <code>Live 3</code>, <code>Live 4</code> — each with a <i>Window Capture</i> of the window <code>WolfTV-A2</code>, <code>WolfTV-A3</code>, <code>WolfTV-A4</code> (same size and filters as in <code>Live</code>, add your overlay too). Other scene names: <code>scene_angles</code> in <code>config.json</code>.</li>
     <li><b>Without OBS</b> (Linux / Docker, the agent streams itself): nothing to set up — the agent moves the window on air onto the picture it records. Picture in picture (<i>Picture in picture</i>, corner, size) works only here.</li>
   </ol>
+  <figure class="shot"><a href="assets/shots/angles.webp"><img src="assets/shots/angles.webp" alt="Panel: Angles page — three cameras, angle 3 on air, angle 2 as picture in picture" loading="lazy" width="1600" height="1000"></a>
+    <figcaption>Show → Angles: every camera small, <i>On air</i> cuts, <i>PiP</i> shows one small in the corner</figcaption></figure>
   <div class="tblw"><table>
     <tr><th>Good to know</th><th></th></tr>
     <tr><td>Sound</td><td>only from angle 1 (the live ET)</td></tr>
