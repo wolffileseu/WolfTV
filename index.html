@@ -320,7 +320,7 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
     <a class="card path" href="#linux">
       <div class="where">B · Linux server</div>
       <h4>One setup command</h4>
-      <p>A VPS or home server without a screen. One command installs everything; the agent streams with ffmpeg (no OBS). Panel on any web host.</p>
+      <p>A VPS or home server without a screen. One command installs everything; the agent streams with ffmpeg and draws its own overlay (no OBS). Panel on any web host.</p>
       <span class="go">Linux guide →</span>
     </a>
     <a class="card path" href="#docker">
@@ -333,8 +333,9 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
   <div class="tblw"><table>
     <tr><th></th><th>A · Windows + OBS</th><th>B · Linux server</th><th>C · Docker</th></tr>
     <tr><td>Streams with</td><td>OBS</td><td>agent (ffmpeg)</td><td>agent (ffmpeg)</td></tr>
-    <tr><td>Overlay, scenes</td><td>yes</td><td>no</td><td>no</td></tr>
-    <tr><td>Replays on air</td><td>yes</td><td>no (recorded, not shown)</td><td>no (recorded, not shown)</td></tr>
+    <tr><td>Overlay</td><td>panel overlay (browser source, fully styled)</td><td>built in: server, map, player, logo</td><td>built in: server, map, player, logo</td></tr>
+    <tr><td>Live / replay / standby picture</td><td>OBS scenes</td><td>switched by the agent</td><td>switched by the agent</td></tr>
+    <tr><td>Replays on air</td><td>yes</td><td>yes, without sound (on by default with a GPU)</td><td>yes, without sound (on by default with a GPU)</td></tr>
     <tr><td>Game sound</td><td>yes (virtual cable)</td><td>yes (built in)</td><td>yes (built in)</td></tr>
     <tr><td>Without a GPU</td><td>—</td><td>720p (4 cores)</td><td>720p (4 cores)</td></tr>
     <tr><td>With a GPU / iGPU</td><td>whatever the card does</td><td>1080p and more</td><td>1080p and more</td></tr>
@@ -464,8 +465,8 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
   </ol>
   <p>Next: the <a href="#panel">web panel</a>.</p>
 
-  <h3 id="win-noobs">Variant: Windows without OBS <span class="tag">simpler, no overlay</span></h3>
-  <p>The agent can stream on Windows itself: ffmpeg records the ET window and the sound cable. No OBS, no scenes, no overlay, no replays on air — but nothing to click together.</p>
+  <h3 id="win-noobs">Variant: Windows without OBS <span class="tag">simpler</span></h3>
+  <p>The agent can stream on Windows itself: ffmpeg records the ET window and the sound cable, and draws server, map, player and logo into the picture. No OBS scenes, no standby picture, no replays on air — but nothing to click together.</p>
   <ol class="steps">
     <li><b>Download ffmpeg</b> for Windows (a "full" build, e.g. from <a href="https://www.gyan.dev/ffmpeg/builds/">gyan.dev</a>) and unpack it to <code>C:\ffmpeg</code>.</li>
     <li><b>Keep the sound cable</b> (<a href="#audio">step 2</a>): ET plays into <code>CABLE Input</code>, ffmpeg records <code>CABLE Output</code>.</li>
@@ -649,7 +650,9 @@ docker compose logs panel | grep admin</pre></div></li>
   </ol>
   <div class="note"><b>Windows in a VM</b>needs a display for ET: a virtual display driver and Parsec or similar — not RDP (an RDP session has no GPU).</div>
 
-  <h3 id="overlay">Overlay <span class="tag">OBS only</span></h3>
+  <h3 id="overlay">Overlay</h3>
+  <p><b>Linux server and Docker</b> (and Windows without OBS): the agent draws the overlay itself — server name and map top left, the followed player bottom left, the logo top right; while ET switches servers a standby picture with the logo is on air instead of a black or loading screen, and replays are cut in and out automatically. Switch text and logo on or off under <i>System → Stream quality</i>. Own pictures: put <code>logo.png</code> and/or <code>standby.png</code> next to the agent's <code>config.json</code> (Linux: <code>/opt/wolftv/agent/</code>, Docker: <code>docker compose cp logo.png wolftv:/data/agent/</code>), then switch the logo off and on once.</p>
+  <p><b>Windows with OBS</b> uses the panel's styled overlay as a browser source:</p>
   <ol class="steps">
     <li><b>Panel → Overlay:</b> position, colours, what to show; optionally an access token.</li>
     <li><b>Copy the overlay URL</b> (<code>https://your-panel/overlay.php?token=…</code>).</li>
