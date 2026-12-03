@@ -200,6 +200,7 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
   <li><a href="#updates">Updates</a></li>
   <li><a href="#backup">Backup &amp; restore</a></li>
   <li><a href="#cameras">Several cameras</a></li>
+  <li><a href="#angles">Camera angles</a></li>
 </ol></aside>
 
 <main>
@@ -834,6 +835,25 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <tr><td>Backup</td><td>holds the settings of every camera's agent</td></tr>
   </table></div>
   <p>Camera 1 is always the agent of <i>Settings → Agent URL / token</i>. Deleting a camera removes its events, statistics and settings from the panel; the agent itself keeps running.</p>
+</section>
+
+<section id="angles">
+  <h2><span class="n">⊞</span>Camera angles</h2>
+  <p class="lead">One broadcast, up to four cameras on the <b>same server</b>: next to its live ET the agent starts more WolfTV clients as spectators, each following another player, and cuts between them — a hard cut to a camera that is already on the action, plus picture in picture. Needs agent 1.11+ and panel 1.11+. (<a href="#cameras">Several cameras</a> above are separate broadcasts.)</p>
+  <ol class="steps">
+    <li><b>Panel → Show → Angles:</b> <i>Cameras</i> 2, 3 or 4 (admin), tick <i>Director cuts between the angles</i> → <i>Save</i>. Within a few seconds the agent starts the extra clients (<code>WolfTV-A2</code>, <code>WolfTV-A3</code>, …) on the server on air; the multiview shows each of them.</li>
+    <li><b>With OBS:</b> add one scene per angle — <code>Live 2</code>, <code>Live 3</code>, <code>Live 4</code> — each with a <i>Window Capture</i> of the window <code>WolfTV-A2</code>, <code>WolfTV-A3</code>, <code>WolfTV-A4</code> (same size and filters as in <code>Live</code>, add your overlay too). Other scene names: <code>scene_angles</code> in <code>config.json</code>.</li>
+    <li><b>Without OBS</b> (Linux / Docker, the agent streams itself): nothing to set up — the agent moves the window on air onto the picture it records. Picture in picture (<i>Picture in picture</i>, corner, size) works only here.</li>
+  </ol>
+  <div class="tblw"><table>
+    <tr><th>Good to know</th><th></th></tr>
+    <tr><td>Sound</td><td>only from angle 1 (the live ET)</td></tr>
+    <tr><td>Server slots</td><td>every angle is one more spectator on the server</td></tr>
+    <tr><td>Machine</td><td>every angle costs about as much CPU/GPU and RAM as the live ET (720p on a strong CPU, more with a GPU)</td></tr>
+    <tr><td>Ports</td><td>pipes <code>8800</code>–<code>8802</code> on <code>127.0.0.1</code> (<code>angle_pipe_base</code>), nothing to open</td></tr>
+    <tr><td>Files</td><td><code>angles/a2</code> … next to <code>config.json</code>: the angles' own ET folders (own etkey, the mods linked from the live folder)</td></tr>
+    <tr><td>Windows without OBS</td><td>not supported — use OBS</td></tr>
+  </table></div>
 </section>
 
 </main>
