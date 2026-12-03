@@ -1,0 +1,27 @@
+<p align="center"><img src="assets/logo.png" alt="WolfTV" width="380"></p>
+
+# WolfTV
+
+A 24/7 Wolfenstein: Enemy Territory broadcast on Twitch, made of three parts:
+
+| part | runs on | repository |
+|---|---|---|
+| **WolfTV Client** — modified ET:Legacy client used as the spectator camera | stream PC | [wolffileseu/WolfTV_Client](https://github.com/wolffileseu/WolfTV_Client) |
+| **WolfTV Agent** — runs ET and OBS, directs the camera, HTTP API | stream PC | [wolffileseu/WolfTV_Agent](https://github.com/wolffileseu/WolfTV_Agent) |
+| **WolfTV Panel** — web control panel: rotation, events, overlay, replays | web server | [wolffileseu/WolfTV_Web](https://github.com/wolffileseu/WolfTV_Web) |
+
+## 📖 Installation guide
+
+**→ [wolffileseu.github.io/WolfTV](https://wolffileseu.github.io/WolfTV/)**
+
+Step by step: overview, stream PC (client, OBS, obs-websocket, scenes), agent
+(`config.json`, token, firewall, autostart), web panel (upload, installer,
+cron, overlay), a checklist and troubleshooting.
+
+This repository only holds the guide (`index.html`, served by GitHub Pages
+from `main`). The code and releases live in the three repositories above.
+
+## License
+
+Guide text and layout: MIT (see `LICENSE`). WolfTV branding © Wolffiles.eu.
+The client is GPLv3 (based on [ET: Legacy](https://www.etlegacy.com)).

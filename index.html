@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WolfTV — Installation guide</title>
+<meta name="description" content="Set up WolfTV: a 24/7 Wolfenstein: Enemy Territory broadcast with the WolfTV client, the WolfTV agent, OBS and the WolfTV panel.">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<meta property="og:title" content="WolfTV — Installation guide">
+<meta property="og:image" content="assets/logo.png">
+<style>
+:root {
+  --bg: #0b0d11; --bg2: #11151c; --card: #151a22; --line: #252c38;
+  --ink: #ece5d6; --dim: #9a9387; --brand: #e3261c; --brand2: #ff4a3d;
+  --ok: #3fb86f; --warn: #e5a83b; --code: #0d1016;
+  --mono: ui-monospace, "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--brand2); text-decoration: none; border-bottom: 1px solid rgba(255,74,61,.35); }
+a:hover { border-bottom-color: var(--brand2); }
+code { font-family: var(--mono); font-size: .88em; background: var(--code); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--bg2); }
+
+/* top bar */
+.top { position: sticky; top: 0; z-index: 10; background: rgba(11,13,17,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.top .in { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 22px; padding: 10px 20px; }
+.top img { height: 34px; display: block; }
+.top a.logo { border: 0; }
+.top nav { display: flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+.top nav a { border: 0; color: var(--dim); font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 6px; }
+.top nav a:hover, .top nav a.on { color: var(--ink); background: var(--card); }
+
+/* hero */
+.hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(11,13,17,.55), var(--bg) 92%), url(assets/login-bg.jpg) center/cover; }
+.hero .in { max-width: 1180px; margin: 0 auto; padding: 70px 20px 56px; }
+.hero img { width: min(380px, 80%); display: block; margin-bottom: 18px; }
+.hero h1 { font-size: clamp(28px, 4vw, 42px); line-height: 1.15; margin: 0 0 12px; letter-spacing: -.01em; }
+.hero p { max-width: 720px; color: #cfc8ba; margin: 0 0 22px; font-size: 17px; }
+.btn { display: inline-block; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-weight: 600; font-size: 14px; padding: 9px 15px; border-radius: 8px; margin: 0 6px 8px 0; }
+.btn:hover { border-color: var(--brand); }
+.btn.red { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn.red:hover { background: var(--brand2); }
+
+/* layout */
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 230px 1fr; gap: 44px; }
+aside { position: sticky; top: 76px; align-self: start; padding: 34px 0; font-size: 14px; }
+aside ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+aside li { margin: 2px 0; }
+aside a { border: 0; color: var(--dim); display: block; padding: 4px 10px; border-left: 2px solid var(--line); }
+aside a:hover { color: var(--ink); }
+aside a.on { color: var(--ink); border-left-color: var(--brand); }
+aside .sub a { padding-left: 22px; font-size: 13px; }
+main { padding: 34px 0 80px; min-width: 0; }
+section { margin-bottom: 64px; }
+h2 { font-size: 28px; margin: 0 0 6px; display: flex; align-items: center; gap: 12px; }
+h2 .n { flex: none; width: 36px; height: 36px; border-radius: 9px; background: var(--brand); color: #fff; display: grid; place-items: center; font-size: 18px; }
+h2 + .lead { color: var(--dim); margin: 0 0 24px; }
+h3 { font-size: 19px; margin: 34px 0 10px; }
+h3 .tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); border: 1px solid var(--line); border-radius: 4px; padding: 1px 6px; margin-left: 8px; vertical-align: 3px; }
+
+/* steps */
+ol.steps { list-style: none; counter-reset: st; padding: 0; margin: 14px 0; }
+ol.steps > li { counter-increment: st; position: relative; padding: 0 0 18px 46px; border-left: 2px solid var(--line); margin-left: 15px; }
+ol.steps > li:last-child { border-left-color: transparent; }
+ol.steps > li::before { content: counter(st); position: absolute; left: -16px; top: -2px; width: 30px; height: 30px; border-radius: 50%; background: var(--bg); border: 2px solid var(--brand); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+ol.steps > li > b:first-child { color: #fff; }
+
+/* code blocks */
+.code { position: relative; margin: 10px 0 14px; }
+.code pre { margin: 0; background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; font: 13.5px/1.55 var(--mono); color: #d8d2c4; }
+.code .lbl { position: absolute; top: -9px; left: 12px; background: var(--bg); color: var(--dim); font: 600 11px var(--mono); padding: 0 6px; letter-spacing: .04em; }
+.code button { position: absolute; top: 8px; right: 8px; background: var(--card); color: var(--dim); border: 1px solid var(--line); border-radius: 6px; font: 600 12px system-ui; padding: 4px 9px; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.code:hover button, .code button:focus { opacity: 1; }
+.code button.done { color: var(--ok); border-color: var(--ok); }
+.c { color: #6f7a8a; } .k { color: #ff8a7a; } .s { color: #e8c37a; }
+
+/* callouts, cards, tables */
+.note, .warn, .tip { border: 1px solid var(--line); border-left-width: 4px; border-radius: 8px; padding: 12px 16px; margin: 16px 0; background: var(--bg2); }
+.note { border-left-color: #5b8def; } .warn { border-left-color: var(--warn); } .tip { border-left-color: var(--ok); }
+.note > b:first-child, .warn > b:first-child, .tip > b:first-child { display: block; margin-bottom: 2px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+.card h4 { margin: 0 0 4px; font-size: 16px; }
+.card p { margin: 0 0 10px; color: var(--dim); font-size: 14px; }
+.card .where { font: 600 11px var(--mono); color: var(--brand2); letter-spacing: .05em; text-transform: uppercase; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0 18px; font-size: 14.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
+.tblw { overflow-x: auto; }
+
+/* diagram */
+.diagram { background: var(--bg2); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin: 18px 0 8px; }
+.diagram svg { width: 100%; height: auto; display: block; }
+.diagram text { font-family: system-ui, sans-serif; }
+
+/* checklist */
+.check { list-style: none; padding: 0; margin: 12px 0; }
+.check li { display: flex; gap: 12px; align-items: flex-start; padding: 9px 12px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; background: var(--bg2); cursor: pointer; user-select: none; }
+.check li .box { flex: none; width: 20px; height: 20px; border: 2px solid var(--dim); border-radius: 5px; margin-top: 3px; display: grid; place-items: center; font-size: 13px; color: #fff; }
+.check li.done { opacity: .6; }
+.check li.done .box { background: var(--ok); border-color: var(--ok); }
+.check li.done .box::after { content: "✓"; }
+.progress { font: 600 13px var(--mono); color: var(--dim); }
+
+/* troubleshooting */
+details.fix { border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; background: var(--bg2); }
+details.fix summary { cursor: pointer; padding: 11px 14px; font-weight: 600; list-style: none; display: flex; gap: 10px; }
+details.fix summary::before { content: "▸"; color: var(--brand2); transition: transform .15s; }
+details.fix[open] summary::before { transform: rotate(90deg); }
+details.fix summary code { font-weight: 500; }
+details.fix .body { padding: 0 16px 6px 34px; }
+
+footer { border-top: 1px solid var(--line); padding: 28px 20px 40px; text-align: center; color: var(--dim); font-size: 13px; }
+footer img { height: 30px; display: block; margin: 0 auto 10px; }
+
+@media (max-width: 900px) {
+  .wrap { grid-template-columns: 1fr; gap: 0; }
+  aside { display: none; }
+  .grid3 { grid-template-columns: 1fr; }
+  .top nav { display: none; }
+}
+@media print {
+  .top, aside, .code button { display: none; }
+  body { background: #fff; color: #000; }
+  .wrap { display: block; }
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="in">
+  <a class="logo" href="#"><img src="assets/badge.png" alt="WolfTV"></a>
+  <nav>
+    <a href="#overview">Overview</a>
+    <a href="#stream-pc">Stream PC</a>
+    <a href="#agent">Agent</a>
+    <a href="#panel">Panel</a>
+    <a href="#check">Checklist</a>
+    <a href="#troubleshooting">Troubleshooting</a>
+  </nav>
+</div></header>
+
+<div class="hero"><div class="in">
+  <img src="assets/logo.png" alt="WolfTV">
+  <h1>Installation guide</h1>
+  <p>WolfTV runs a 24/7 Wolfenstein: Enemy Territory broadcast on Twitch: a camera client spectates live
+     servers, an agent directs it and drives OBS, and a web panel tells the agent which server to show.
+     This guide sets up all three, step by step.</p>
+  <a class="btn red" href="#overview">Start</a>
+  <a class="btn" href="https://github.com/wolffileseu/WolfTV_Client/releases/latest">Client download</a>
+  <a class="btn" href="https://github.com/wolffileseu/WolfTV_Agent/releases/latest">Agent download</a>
+  <a class="btn" href="https://github.com/wolffileseu/WolfTV_Web/releases/latest">Panel download</a>
+</div></div>
+
+<div class="wrap">
+<aside><ol id="toc">
+  <li><a href="#overview">1 · Overview</a></li>
+  <li class="sub"><a href="#parts">The three parts</a></li>
+  <li class="sub"><a href="#requirements">What you need</a></li>
+  <li><a href="#stream-pc">2 · Stream PC</a></li>
+  <li class="sub"><a href="#client">WolfTV client</a></li>
+  <li class="sub"><a href="#audio">Stream audio</a></li>
+  <li class="sub"><a href="#obs">OBS + websocket</a></li>
+  <li class="sub"><a href="#scenes">Scenes</a></li>
+  <li><a href="#agent">3 · Agent</a></li>
+  <li class="sub"><a href="#agent-install">Install</a></li>
+  <li class="sub"><a href="#config">config.json</a></li>
+  <li class="sub"><a href="#token">Token &amp; firewall</a></li>
+  <li class="sub"><a href="#autostart">Autostart</a></li>
+  <li><a href="#panel">4 · Web panel</a></li>
+  <li class="sub"><a href="#upload">Upload</a></li>
+  <li class="sub"><a href="#installer">Installer</a></li>
+  <li class="sub"><a href="#cron">Cron</a></li>
+  <li class="sub"><a href="#overlay">Overlay in OBS</a></li>
+  <li class="sub"><a href="#first">First broadcast</a></li>
+  <li><a href="#check">5 · Checklist</a></li>
+  <li><a href="#troubleshooting">Troubleshooting</a></li>
+  <li><a href="#updates">Updates</a></li>
+</ol></aside>
+
+<main>
+
+<!-- ============================================================ 1 -->
+<section id="overview">
+  <h2><span class="n">1</span>Overview</h2>
+  <p class="lead">Two machines, three programs. The stream PC renders and streams; the web server decides what is on air.</p>
+
+  <div class="diagram">
+  <svg viewBox="0 0 900 470" role="img" aria-label="WolfTV architecture: the panel on a web server talks HTTP to the agent on the stream PC; the agent controls the WolfTV client over a local pipe and OBS over obs-websocket; OBS streams to Twitch; the client connects to ET game servers.">
+    <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9a9387"/></marker>
+      <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ff4a3d"/></marker>
+    </defs>
+    <!-- machines -->
+    <rect x="10" y="10" width="270" height="300" rx="14" fill="none" stroke="#252c38" stroke-dasharray="6 5" stroke-width="2"/>
+    <text x="28" y="38" fill="#9a9387" font-size="13" font-weight="700" letter-spacing="1.5">WEB SERVER</text>
+    <rect x="320" y="10" width="570" height="300" rx="14" fill="none" stroke="#252c38" stroke-dasharray="6 5" stroke-width="2"/>
+    <text x="338" y="38" fill="#9a9387" font-size="13" font-weight="700" letter-spacing="1.5">STREAM PC</text>
+
+    <!-- panel -->
+    <rect x="35" y="62" width="220" height="104" rx="10" fill="#151a22" stroke="#e3261c" stroke-width="2"/>
+    <text x="145" y="92" fill="#ece5d6" font-size="17" font-weight="700" text-anchor="middle">WolfTV Panel</text>
+    <text x="145" y="114" fill="#9a9387" font-size="13" text-anchor="middle">PHP 8.1 + MySQL</text>
+    <text x="145" y="134" fill="#9a9387" font-size="13" text-anchor="middle">rotation · events · overlay</text>
+    <text x="145" y="154" fill="#9a9387" font-size="13" text-anchor="middle">tick.php every minute</text>
+    <rect x="35" y="214" width="140" height="70" rx="10" fill="#151a22" stroke="#252c38" stroke-width="2"/>
+    <text x="105" y="244" fill="#ece5d6" font-size="15" font-weight="700" text-anchor="middle">Browser</text>
+    <text x="105" y="265" fill="#9a9387" font-size="12" text-anchor="middle">you &amp; operators</text>
+    <line x1="105" y1="212" x2="105" y2="170" stroke="#9a9387" stroke-width="2" marker-end="url(#ar)"/>
+
+    <!-- agent -->
+    <rect x="370" y="62" width="200" height="104" rx="10" fill="#151a22" stroke="#e3261c" stroke-width="2"/>
+    <text x="470" y="92" fill="#ece5d6" font-size="17" font-weight="700" text-anchor="middle">WolfTV Agent</text>
+    <text x="470" y="114" fill="#9a9387" font-size="13" text-anchor="middle">Go service</text>
+    <text x="470" y="134" fill="#9a9387" font-size="13" text-anchor="middle">director · watchdog</text>
+    <text x="470" y="154" fill="#9a9387" font-size="13" text-anchor="middle">HTTP :8788</text>
+
+    <!-- client -->
+    <rect x="370" y="214" width="200" height="74" rx="10" fill="#151a22" stroke="#e3261c" stroke-width="2"/>
+    <text x="470" y="244" fill="#ece5d6" font-size="17" font-weight="700" text-anchor="middle">WolfTV Client</text>
+    <text x="470" y="266" fill="#9a9387" font-size="13" text-anchor="middle">spectator camera (ET:Legacy)</text>
+
+    <!-- obs -->
+    <rect x="660" y="62" width="200" height="104" rx="10" fill="#151a22" stroke="#e3261c" stroke-width="2"/>
+    <text x="760" y="92" fill="#ece5d6" font-size="17" font-weight="700" text-anchor="middle">OBS Studio</text>
+    <text x="760" y="114" fill="#9a9387" font-size="13" text-anchor="middle">scenes Live · Replay ·</text>
+    <text x="760" y="134" fill="#9a9387" font-size="13" text-anchor="middle">Standby</text>
+    <text x="760" y="154" fill="#9a9387" font-size="13" text-anchor="middle">websocket :4455</text>
+
+    <!-- arrows -->
+    <line x1="257" y1="100" x2="366" y2="100" stroke="#ff4a3d" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="311" y="90" fill="#ff4a3d" font-size="12" font-weight="700" text-anchor="middle">HTTP + token</text>
+    <line x1="366" y1="130" x2="259" y2="130" stroke="#9a9387" stroke-width="1.5" marker-end="url(#ar)"/>
+    <text x="311" y="148" fill="#9a9387" font-size="11" text-anchor="middle">status</text>
+
+    <line x1="470" y1="168" x2="470" y2="210" stroke="#ff4a3d" stroke-width="2.5" marker-end="url(#arr)" marker-start="url(#arr)"/>
+    <text x="482" y="194" fill="#ff4a3d" font-size="12" font-weight="700">pipe :8790</text>
+
+    <line x1="572" y1="114" x2="656" y2="114" stroke="#ff4a3d" stroke-width="2.5" marker-end="url(#arr)"/>
+    <text x="614" y="104" fill="#ff4a3d" font-size="12" font-weight="700" text-anchor="middle">scenes</text>
+
+    <path d="M572 250 C 640 250, 700 230, 735 170" fill="none" stroke="#9a9387" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+    <text x="660" y="262" fill="#9a9387" font-size="12">window capture</text>
+
+    <path d="M215 62 V 52 H 800 V 58" fill="none" stroke="#9a9387" stroke-width="1.5" stroke-dasharray="3 4" marker-end="url(#ar)"/>
+    <text x="620" y="47" fill="#9a9387" font-size="11" text-anchor="middle">overlay.php (OBS browser source)</text>
+
+    <!-- outside -->
+    <rect x="370" y="380" width="200" height="66" rx="10" fill="#11151c" stroke="#252c38" stroke-width="2"/>
+    <text x="470" y="408" fill="#ece5d6" font-size="15" font-weight="700" text-anchor="middle">ET game servers</text>
+    <text x="470" y="428" fill="#9a9387" font-size="12" text-anchor="middle">UDP 27960 …</text>
+    <line x1="470" y1="290" x2="470" y2="376" stroke="#9a9387" stroke-width="2" marker-end="url(#ar)"/>
+    <text x="482" y="338" fill="#9a9387" font-size="12">spectates</text>
+
+    <rect x="660" y="380" width="200" height="66" rx="10" fill="#11151c" stroke="#9146ff" stroke-width="2"/>
+    <text x="760" y="408" fill="#ece5d6" font-size="15" font-weight="700" text-anchor="middle">Twitch</text>
+    <text x="760" y="428" fill="#9a9387" font-size="12" text-anchor="middle">stream · title · markers</text>
+    <line x1="760" y1="168" x2="760" y2="376" stroke="#9146ff" stroke-width="2.5" marker-end="url(#ar)"/>
+    <text x="772" y="338" fill="#9a9387" font-size="12">RTMP</text>
+
+    <rect x="35" y="380" width="220" height="66" rx="10" fill="#11151c" stroke="#252c38" stroke-width="2"/>
+    <text x="145" y="408" fill="#ece5d6" font-size="15" font-weight="700" text-anchor="middle">Server list</text>
+    <text x="145" y="428" fill="#9a9387" font-size="12" text-anchor="middle">wolffiles.eu tracker API</text>
+    <line x1="215" y1="378" x2="215" y2="172" stroke="#9a9387" stroke-width="1.5" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+  </svg>
+  </div>
+  <p style="color:var(--dim);font-size:14px;margin-top:6px">Red arrows are the connections you configure. Panel and agent may also run on the same machine.</p>
+
+  <h3 id="parts">The three parts</h3>
+  <div class="grid3">
+    <div class="card">
+      <div class="where">Stream PC</div>
+      <h4>WolfTV Client</h4>
+      <p>A modified ET:Legacy client used as the camera. It spectates, follows players on command, records demos for replays, and opens a local control pipe for the agent.</p>
+      <a href="https://github.com/wolffileseu/WolfTV_Client">wolffileseu/WolfTV_Client</a>
+    </div>
+    <div class="card">
+      <div class="where">Stream PC</div>
+      <h4>WolfTV Agent</h4>
+      <p>Starts and watches ET and OBS, switches servers, picks whom to follow, plays replays, restarts anything that hangs. Exposes an HTTP API with a token.</p>
+      <a href="https://github.com/wolffileseu/WolfTV_Agent">wolffileseu/WolfTV_Agent</a>
+    </div>
+    <div class="card">
+      <div class="where">Web server</div>
+      <h4>WolfTV Panel</h4>
+      <p>Control room in the browser: server rotation, scheduled events, live feed, director, replays, OBS overlay, users with roles. A cron job keeps it going.</p>
+      <a href="https://github.com/wolffileseu/WolfTV_Web">wolffileseu/WolfTV_Web</a>
+    </div>
+  </div>
+
+  <h3 id="requirements">What you need</h3>
+  <div class="tblw"><table>
+    <tr><th>Where</th><th>What</th></tr>
+    <tr><td><b>Stream PC</b></td><td>Windows 10/11 (recommended) or Linux with a GPU and a desktop session · OBS Studio 28 or newer · the original ET game files <code>pak0.pk3</code>, <code>pak1.pk3</code>, <code>pak2.pk3</code> · on Windows a virtual audio cable such as <a href="https://vb-audio.com/Cable/">VB-CABLE</a> (optional, for the silence monitor)</td></tr>
+    <tr><td><b>Web server</b></td><td>PHP 8.1+ with <code>pdo_mysql</code>, <code>curl</code>, <code>mbstring</code> (and <code>zip</code> for one-click updates) · MySQL or MariaDB · cron · Apache or nginx</td></tr>
+    <tr><td><b>Network</b></td><td>the web server must reach the stream PC on TCP <code>8788</code> (LAN, VPN or a forwarded port restricted to the web server's IP)</td></tr>
+    <tr><td><b>Accounts</b></td><td>a Twitch channel (stream key) · optional: a Twitch developer app for automatic titles, a Discord webhook for alerts</td></tr>
+  </table></div>
+  <div class="tip"><b>Order matters a little</b>Set up the stream PC first (client → OBS → agent), then the panel: the panel installer tests the agent connection, so the agent should already be running.</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section id="stream-pc">
+  <h2><span class="n">2</span>Stream PC</h2>
+  <p class="lead">The machine that renders the game and streams it. It needs a real desktop session — ET and OBS do not run as a Windows service.</p>
+
+  <h3 id="client">WolfTV client</h3>
+  <ol class="steps">
+    <li><b>Download</b> the package for your system from the <a href="https://github.com/wolffileseu/WolfTV_Client/releases/latest">latest client release</a>: <code>WolfTV-&lt;version&gt;-win-x86.zip</code> on Windows, <code>WolfTV-&lt;version&gt;-linux-x86_64.tar.gz</code> (or <code>i386</code> / <code>aarch64</code>) on Linux.</li>
+    <li><b>Unpack</b> it into a folder of its own, for example <code>C:\Stream\ETLegacy</code>.</li>
+    <li><b>Copy the game data:</b> <code>pak0.pk3</code>, <code>pak1.pk3</code> and <code>pak2.pk3</code> from an original Wolfenstein: Enemy Territory installation into <code>etmain\</code> of that folder. The game data is not included in WolfTV.</li>
+    <li><b>Start it once by hand</b> (<code>wolftv.exe</code>, or <code>./wolftv.x86_64</code> on Linux), set your player name and graphics, connect to a server to check it works, then quit. On Linux, <code>./wolftv-setup.sh --check</code> lists missing system libraries and <code>./wolftv-setup.sh</code> installs them.</li>
+  </ol>
+  <div class="note"><b>You do not set the WolfTV cvars by hand</b>The agent starts the client with everything it needs on the command line (<code>cl_wtvPort</code>, <code>cl_wtvTitle</code>, demo recording, resolution …) — see <a href="#config">config.json</a>.</div>
+
+  <h3 id="audio">Stream audio <span class="tag">Windows, optional</span></h3>
+  <p>To let the agent detect a silent stream (and fix it with <code>snd_restart</code>), route the game sound through a virtual cable:</p>
+  <ol class="steps">
+    <li><b>Install VB-CABLE</b> and reboot.</li>
+    <li><b>Windows sound settings → Output:</b> set <code>CABLE Input</code> as the default playback device, so ET plays into the cable.</li>
+    <li><b>In OBS</b> add an <i>Audio Input Capture</i> on <code>CABLE Output</code> (you'll name the OBS source in <code>audio_input</code> later — the example config uses <code>CABLE Output</code>).</li>
+  </ol>
+  <p>On Linux use a PulseAudio/PipeWire monitor source the same way. Without a cable, leave <code>audio_input</code> empty — the silence monitor is simply off.</p>
+
+  <h3 id="obs">OBS and obs-websocket</h3>
+  <ol class="steps">
+    <li><b>Install <a href="https://obsproject.com/">OBS Studio</a> 28 or newer.</b> obs-websocket is built in.</li>
+    <li><b>Tools → WebSocket Server Settings:</b> tick <i>Enable WebSocket server</i>, keep port <code>4455</code>, tick <i>Enable Authentication</i> and set a password (or use the generated one — <i>Show Connect Info</i> displays it). This goes into <code>obs_password</code>.</li>
+    <li><b>Settings → Stream:</b> service <i>Twitch</i>, paste your stream key. The agent starts and checks the stream itself; you never press <i>Start Streaming</i>.</li>
+    <li><b>Settings → Video:</b> base and output resolution matching the agent's <code>resolution</code> (1920×1080 by default).</li>
+  </ol>
+
+  <h3 id="scenes">Scenes</h3>
+  <p>Create three scenes. The names must match <code>scene_live</code>, <code>scene_replay</code> and <code>scene_standby</code> in the agent config (defaults below).</p>
+  <div class="tblw"><table>
+    <tr><th>Scene</th><th>Sources</th></tr>
+    <tr><td><code>Live</code></td><td><i>Window Capture</i> of the window titled <code>WolfTV-1</code> (the live client, <code>cl_wtvTitle</code>) · <i>Browser</i> source with the panel overlay (added in <a href="#overlay">step 4</a>) · the audio capture</td></tr>
+    <tr><td><code>Replay</code></td><td><i>Window Capture</i> of <code>WolfTV-Replay</code> (the second client that plays demos) · optionally a "REPLAY" graphic</td></tr>
+    <tr><td><code>Standby</code></td><td>whatever should be on air while no server is shown — an image, a loop, the WolfTV logo</td></tr>
+  </table></div>
+  <div class="tip"><b>Tip: create the window captures while the clients run</b>Start the agent once (next step), let it launch ET, then pick the <code>WolfTV-1</code> window in OBS. Set the capture method to <i>Windows 10 (1903 and up)</i> if the picture stays black.</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section id="agent">
+  <h2><span class="n">3</span>Agent</h2>
+  <p class="lead">The agent runs next to ET and OBS on the stream PC. It is a single file plus <code>config.json</code>.</p>
+
+  <h3 id="agent-install">Install</h3>
+  <ol class="steps">
+    <li><b>Create a folder</b>, for example <code>C:\wolffiles_agent</code>.</li>
+    <li><b>Download</b> <code>wolftv-agent.exe</code> (Windows) or <code>wolftv-agent</code> (Linux) from the <a href="https://github.com/wolffileseu/WolfTV_Agent/releases/latest">latest agent release</a> into it.</li>
+    <li><b>Run it once.</b> Without a config it writes a <code>config.json</code> template for your OS and exits. (Or copy <a href="https://github.com/wolffileseu/WolfTV_Agent/blob/main/config.example.json"><code>config.example.json</code></a> to <code>config.json</code>.)</li>
+  </ol>
+
+  <h3 id="config">config.json</h3>
+  <p>Open <code>config.json</code> in a text editor. These keys must be right before the first start; everything else can stay at its default. Keys starting with <code>_comment</code> are explanations and are ignored.</p>
+  <div class="code"><span class="lbl">config.json (Windows, the important part)</span><button>Copy</button><pre>{
+  <span class="k">"listen"</span>: <span class="s">"0.0.0.0:8788"</span>,
+  <span class="k">"token"</span>: <span class="s">"PASTE_A_LONG_RANDOM_TOKEN_HERE"</span>,
+
+  <span class="k">"et_path"</span>: <span class="s">"C:\\Stream\\ETLegacy\\wolftv.exe"</span>,
+  <span class="k">"et_exe_name"</span>: <span class="s">"wolftv.exe"</span>,
+  <span class="k">"et_args"</span>: [<span class="s">"+set"</span>, <span class="s">"fs_homepath"</span>, <span class="s">"C:\\Stream\\livehome"</span>,
+              <span class="s">"+set"</span>, <span class="s">"fs_game"</span>, <span class="s">"silent"</span>,
+              <span class="s">"+set"</span>, <span class="s">"cl_wtvPort"</span>, <span class="s">"8790"</span>,
+              <span class="s">"+set"</span>, <span class="s">"cl_wtvTitle"</span>, <span class="s">"WolfTV-1"</span>,
+              <span class="s">"+set"</span>, <span class="s">"cl_wtvDemo"</span>, <span class="s">"1"</span>,
+              <span class="s">"+set"</span>, <span class="s">"cl_wtvFallback"</span>, <span class="s">"1"</span>,
+              <span class="s">"+set"</span>, <span class="s">"s_initsound"</span>, <span class="s">"1"</span>,
+              <span class="s">"+set"</span>, <span class="s">"db_mode"</span>, <span class="s">"2"</span>],
+  <span class="k">"resolution"</span>: <span class="s">"1080p"</span>,
+  <span class="k">"pipe_addr"</span>: <span class="s">"127.0.0.1:8790"</span>,
+
+  <span class="k">"obs_path"</span>: <span class="s">"C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe"</span>,
+  <span class="k">"obs_addr"</span>: <span class="s">"127.0.0.1:4455"</span>,
+  <span class="k">"obs_password"</span>: <span class="s">"THE_OBS_WEBSOCKET_PASSWORD"</span>,
+  <span class="k">"scene_live"</span>: <span class="s">"Live"</span>,
+  <span class="k">"scene_replay"</span>: <span class="s">"Replay"</span>,
+  <span class="k">"scene_standby"</span>: <span class="s">"Standby"</span>,
+
+  <span class="k">"audio_input"</span>: <span class="s">"CABLE Output"</span>,
+
+  <span class="k">"replay_enabled"</span>: <span class="k">true</span>,
+  <span class="k">"replay_pipe_addr"</span>: <span class="s">"127.0.0.1:8791"</span>,
+  <span class="k">"replay_demo_dir"</span>: <span class="s">"wtvdemos"</span>
+}</pre></div>
+  <div class="tblw"><table>
+    <tr><th>Key</th><th>What to put in</th></tr>
+    <tr><td><code>token</code></td><td>a long random string (32+ characters). The <b>same value</b> goes into the panel. See <a href="#token">below</a>.</td></tr>
+    <tr><td><code>et_path</code>, <code>et_exe_name</code></td><td>full path to <code>wolftv.exe</code> and its file name. Backslashes are doubled in JSON: <code>C:\\Stream\\…</code>. On Linux: <code>/opt/wolftv/wolftv.x86_64</code> and <code>wolftv.x86_64</code>.</td></tr>
+    <tr><td><code>fs_homepath</code> in <code>et_args</code></td><td>a folder where ET keeps downloaded maps, configs and recorded demos — a separate one for the stream, e.g. <code>C:\\Stream\\livehome</code>.</td></tr>
+    <tr><td><code>cl_wtvPort</code> / <code>pipe_addr</code></td><td>the same port twice (<code>8790</code>): ET opens it, the agent connects to it. <code>replay_pipe_addr</code> must use another port (<code>8791</code>).</td></tr>
+    <tr><td><code>cl_wtvTitle</code></td><td>the window title OBS captures in the <code>Live</code> scene. <code>replay_title</code> (default <code>WolfTV-Replay</code>) is the replay window.</td></tr>
+    <tr><td><code>obs_password</code>, scene names</td><td>exactly as set in OBS (case matters).</td></tr>
+    <tr><td><code>obs_path</code></td><td>lets the agent start OBS when it is not running. Leave empty if you start OBS yourself.</td></tr>
+    <tr><td><code>replay_demo_dir</code></td><td>must equal the client's <code>cl_wtvDemoPath</code> (default <code>wtvdemos</code>). Set <code>replay_enabled</code> to <code>false</code> to run without replays.</td></tr>
+  </table></div>
+  <p>Optional extras, all documented in the <a href="https://github.com/wolffileseu/WolfTV_Agent#configuration">agent README</a>: Discord alerts (<code>alert_webhook_url</code>), automatic self-update (<code>update_mode</code>), Twitch titles and stream markers (<code>twitch_*</code>), per-rotation map cleanup (<code>rotate_pk3_*</code>).</p>
+  <p>Start it from the folder and watch the console:</p>
+  <div class="code"><span class="lbl">PowerShell</span><button>Copy</button><pre>cd C:\wolffiles_agent
+.\wolftv-agent.exe</pre></div>
+  <p>It logs <code>wolftv-agent v… listening on 0.0.0.0:8788</code>. Type <code>status</code> in the console window for a quick health check, <code>help</code> for all commands.</p>
+
+  <h3 id="token">Token and firewall</h3>
+  <p>The token protects an API that can run console commands on your stream PC. Generate a proper one — or use <i>Generate</i> in the panel installer and copy it here:</p>
+  <div class="code"><span class="lbl">PowerShell</span><button>Copy</button><pre>-join ((1..40) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })</pre></div>
+  <div class="code"><span class="lbl">Linux</span><button>Copy</button><pre>openssl rand -hex 24</pre></div>
+  <p>Then allow port 8788 <b>only from the web server</b> (replace the IP):</p>
+  <div class="code"><span class="lbl">PowerShell (as administrator)</span><button>Copy</button><pre>New-NetFirewallRule -DisplayName "WolfTV Agent" -Direction Inbound -Protocol TCP `
+  -LocalPort 8788 -RemoteAddress 203.0.113.10 -Action Allow</pre></div>
+  <div class="code"><span class="lbl">Linux (ufw)</span><button>Copy</button><pre>sudo ufw allow from 203.0.113.10 to any port 8788 proto tcp</pre></div>
+  <div class="warn"><b>Never expose 8788 to the whole internet</b>If the panel is on another network, prefer a VPN (WireGuard, Tailscale) between both machines. A router port forward must be limited to the web server's address. Ports 8790/8791 (ET pipes) and 4455 (OBS) stay on <code>127.0.0.1</code> and need no rule.</div>
+  <p>Test from the web server:</p>
+  <div class="code"><span class="lbl">web server shell</span><button>Copy</button><pre>curl -H "Authorization: Bearer YOUR_TOKEN" http://STREAM_PC_IP:8788/status</pre></div>
+  <p>JSON back = good. <code>401</code> = wrong token. Timeout = firewall or wrong IP.</p>
+
+  <h3 id="autostart">Autostart <span class="tag">Windows</span></h3>
+  <p>The stream PC should come back on its own after a reboot or a crash. The agent is deliberately not a Windows service (ET and OBS need the desktop and GPU), so it uses automatic logon plus the Task Scheduler:</p>
+  <ol class="steps">
+    <li><b>Automatic logon</b> for the streaming user (for example with <a href="https://learn.microsoft.com/sysinternals/downloads/autologon">Sysinternals Autologon</a>).</li>
+    <li><b>Download</b> <a href="https://github.com/wolffileseu/WolfTV_Agent/tree/main/deploy"><code>deploy/install-autostart.ps1</code></a> and run it in an <b>administrator</b> PowerShell:
+      <div class="code"><span class="lbl">PowerShell (as administrator)</span><button>Copy</button><pre>.\install-autostart.ps1 -InstallDir C:\wolffiles_agent -User $env:USERNAME</pre></div>
+      The task starts the agent at logon and restarts it every 30 s whenever it exits with an error.</li>
+    <li><b>Check the safety net:</b> kill the agent — the broadcast keeps running, and about 30 seconds later the agent is back and has re-attached to ET:
+      <div class="code"><span class="lbl">PowerShell</span><button>Copy</button><pre>Stop-Process -Name wolftv-agent -Force
+# ~30 s later
+Get-Process wolftv-agent</pre></div></li>
+  </ol>
+  <p>On Linux, start it from your desktop session's autostart (or a user systemd unit inside the graphical session) with <code>Restart=on-failure</code>.</p>
+</section>
+
+<!-- ============================================================ 4 -->
+<section id="panel">
+  <h2><span class="n">4</span>Web panel</h2>
+  <p class="lead">Any PHP web host with MySQL and cron. The installer in the browser does the rest.</p>
+
+  <h3 id="upload">Upload</h3>
+  <ol class="steps">
+    <li><b>Download</b> <code>wolftv-panel-v&lt;version&gt;.zip</code> from the <a href="https://github.com/wolffileseu/WolfTV_Web/releases/latest">latest panel release</a>.</li>
+    <li><b>Unpack and upload</b> the <code>wolftv-panel/</code> folder to your web server, for example as <code>/var/www/wolftv-panel</code>, and point a (sub)domain at it. HTTPS is strongly recommended.</li>
+    <li><b>Give PHP write access</b> to the folder, so the installer can write <code>config.php</code> and later updates can replace files:
+      <div class="code"><span class="lbl">shell</span><button>Copy</button><pre>sudo chown -R www-data:www-data /var/www/wolftv-panel</pre></div></li>
+  </ol>
+  <div class="note"><b>nginx</b>Apache honours the bundled <code>.htaccess</code> files. On nginx, add this to the server block (the installer checks it for you):
+    <div class="code"><button>Copy</button><pre>location ~ ^/(config(\.example)?\.php|tick\.php|update\.php|inc/|data/|install/schema\.sql) { deny all; }</pre></div></div>
+
+  <h3 id="installer">Installer</h3>
+  <p>Open <code>https://your-panel/install/</code>. One form, every part has a <i>Test</i> button:</p>
+  <ol class="steps">
+    <li><b>Requirements</b> — PHP version, extensions, writable folder, HTTPS. Fix anything red first.</li>
+    <li><b>Database</b> — host, port, name, user, password; <i>Test connection</i>. No database yet? Tick <i>Create the database and user for me</i> and enter a MySQL admin account (e.g. <code>root</code>) once — it is used for that step only and not stored.</li>
+    <li><b>Agent</b> — URL <code>http://STREAM_PC_IP:8788</code> and the token from <code>config.json</code> (or press <i>Generate</i> and put that value into <code>config.json</code>, then restart the agent). <i>Test agent</i> must say OK.</li>
+    <li><b>Server source &amp; overlay</b> — the server list endpoint (default: the wolffiles.eu tracker) — <i>Test server list</i>.</li>
+    <li><b>Panel</b> — time zone (event times use it), your Twitch channel name (for the preview page), HTTPS-only cookies, automation timings.</li>
+    <li><b>Admin account</b> — user name and password (8+ characters).</li>
+    <li><b>Install.</b> It creates the tables and the admin and writes <code>config.php</code>. If the folder is not writable it shows the file for you to upload by hand.</li>
+    <li><b>Finish page</b> — shows the cron line, checks from your browser that <code>config.php</code> and friends are not reachable from the web, and deletes <code>install/</code> with one click. Do that.</li>
+  </ol>
+
+  <h3 id="cron">Cron</h3>
+  <p><code>tick.php</code> runs the rotation, starts scheduled events and checks for panel updates. Run it every minute as the web server user:</p>
+  <div class="code"><span class="lbl">sudo crontab -u www-data -e</span><button>Copy</button><pre>* * * * * php /var/www/wolftv-panel/tick.php</pre></div>
+  <p>Shared hosting without shell: add the same command in the hoster's cron menu. The <i>Control</i> page shows when the last tick ran.</p>
+
+  <h3 id="overlay">Overlay in OBS</h3>
+  <ol class="steps">
+    <li><b>Panel → Overlay:</b> choose position, colours and what to show; optionally set an <b>access token</b> so the URL can't be guessed.</li>
+    <li><b>Copy the overlay URL</b> shown there (<code>https://your-panel/overlay.php?token=…</code>).</li>
+    <li><b>OBS → scene <code>Live</code> → add <i>Browser</i> source</b> with that URL, width/height = your stream resolution (1920 × 1080), and place it above the window capture.</li>
+  </ol>
+
+  <h3 id="first">First broadcast</h3>
+  <ol class="steps">
+    <li><b>Rotation:</b> add a few servers (or let the panel use the tracker's list) and set how long each stays on air.</li>
+    <li><b>Control → Start</b> (or <i>Rotate now</i>). The agent launches ET, connects it, switches OBS to <code>Live</code> and starts the stream.</li>
+    <li><b>Live feed / Players / Director</b> show what the camera sees; <i>Follow</i> pins a player. <b>Replay</b> airs a highlight from the recorded demos.</li>
+    <li><b>Users:</b> under <i>Settings</i> add operators (can drive the stream) and viewers (read only).</li>
+  </ol>
+</section>
+
+<!-- ============================================================ 5 -->
+<section id="check">
+  <h2><span class="n">5</span>Checklist</h2>
+  <p class="lead">Tick it off — the page remembers your progress in this browser. <span class="progress" id="prog"></span></p>
+  <ul class="check" id="checklist">
+    <li data-k="c1"><span class="box"></span><span><code>pak0/1/2.pk3</code> are in the client's <code>etmain</code>, and <code>wolftv.exe</code> starts and connects by hand.</span></li>
+    <li data-k="c2"><span class="box"></span><span>OBS: websocket enabled with a password, stream key set, scenes <code>Live</code>, <code>Replay</code>, <code>Standby</code> exist.</span></li>
+    <li data-k="c3"><span class="box"></span><span><code>config.json</code>: <code>et_path</code>, <code>et_exe_name</code>, <code>obs_password</code>, scene names and a long <code>token</code> are set.</span></li>
+    <li data-k="c4"><span class="box"></span><span><code>cl_wtvPort</code> in <code>et_args</code> equals the port in <code>pipe_addr</code>; <code>replay_pipe_addr</code> uses a different port.</span></li>
+    <li data-k="c5"><span class="box"></span><span>The agent console says <code>listening on 0.0.0.0:8788</code>; <code>status</code> shows OBS connected.</span></li>
+    <li data-k="c6"><span class="box"></span><span>Firewall: 8788 open only for the web server; <code>curl …/status</code> from the web server returns JSON.</span></li>
+    <li data-k="c7"><span class="box"></span><span>Autostart task installed; killing the agent brings it back in ~30 s without dropping the stream.</span></li>
+    <li data-k="c8"><span class="box"></span><span>Panel installer finished, all tests green, <code>install/</code> deleted.</span></li>
+    <li data-k="c9"><span class="box"></span><span>Cron runs <code>tick.php</code> every minute (Control page shows a recent tick).</span></li>
+    <li data-k="c10"><span class="box"></span><span>Overlay browser source added to the <code>Live</code> scene.</span></li>
+    <li data-k="c11"><span class="box"></span><span>Control → Start: ET connects, OBS switches to <code>Live</code>, the stream is live on Twitch.</span></li>
+  </ul>
+</section>
+
+<!-- ============================================================ troubleshooting -->
+<section id="troubleshooting">
+  <h2><span class="n">?</span>Troubleshooting</h2>
+  <p class="lead">The panel shows the agent's exact error. Find it below.</p>
+
+  <h3>Panel ↔ agent</h3>
+  <details class="fix"><summary>"the agent rejected the panel's token (HTTP 401)"</summary><div class="body">
+    <p>The panel's <code>agent.token</code> and the agent's <code>token</code> differ. Copy the value from <code>config.json</code> into the panel's <i>Settings → Agent token</i> — or the other way round; a changed <code>token</code> in <code>config.json</code> needs an agent <code>restart</code> (console command), <code>reload</code> is not enough. Watch for spaces at the start or end.</p>
+  </div></details>
+  <details class="fix"><summary>"Agent unreachable" / connection timed out / refused</summary><div class="body">
+    <ul>
+      <li>Is the agent running? Its console must show <code>listening on 0.0.0.0:8788</code> (<code>127.0.0.1:8788</code> only accepts local connections).</li>
+      <li>Firewall on the stream PC: is there an inbound rule for TCP 8788 from the web server's IP? Is the web server's <i>outgoing</i> IP the one you allowed (shared hosting often uses another one)?</li>
+      <li>Router / VPN: without a VPN the web server needs a port forward to the stream PC.</li>
+      <li>Test with <code>curl -H "Authorization: Bearer TOKEN" http://IP:8788/status</code> <i>from the web server</i>, not from your PC.</li>
+    </ul>
+  </div></details>
+  <details class="fix"><summary>"blocked by a Cloudflare challenge" (server list)</summary><div class="body">
+    <p>The wolffiles.eu tracker API sits behind Cloudflare, which sometimes answers datacenter IPs with a browser challenge instead of data. The panel says so instead of showing an empty list.</p>
+    <ul>
+      <li>Retry later — challenges are often temporary.</li>
+      <li>Ask the wolffiles.eu team to allow your web server's IP for <code>/api/</code>.</li>
+      <li>Meanwhile, put servers into the rotation by hand (<i>Rotation</i> page): manual entries don't need the tracker.</li>
+    </ul>
+  </div></details>
+  <details class="fix"><summary>Rotation does not move / events do not start</summary><div class="body">
+    <p>The cron job is not running. Check <code>crontab -u www-data -l</code>, run <code>sudo -u www-data php /var/www/wolftv-panel/tick.php</code> by hand and read its output, and look at the <i>Log</i> page.</p>
+  </div></details>
+
+  <h3>Stream PC</h3>
+  <details class="fix"><summary>The agent cannot find or start ET</summary><div class="body">
+    <p><code>et_path</code> must be the full path to <code>wolftv.exe</code> with doubled backslashes in JSON, and <code>et_exe_name</code> its file name. An old config pointing at <code>etl.exe</code> will not work.</p>
+  </div></details>
+  <details class="fix"><summary>"pipe" errors / the agent never connects to ET</summary><div class="body">
+    <p><code>cl_wtvPort</code> in <code>et_args</code> must be the port of <code>pipe_addr</code>. If <code>cl_wtvPort</code> is 0 or missing, the client has no control channel. Another program on port 8790? Pick a free port in both places.</p>
+  </div></details>
+  <details class="fix"><summary>OBS: authentication failed / not connected</summary><div class="body">
+    <p><code>obs_password</code> must be the password from <i>Tools → WebSocket Server Settings</i>, and authentication must be enabled there. <code>obs_addr</code> is <code>127.0.0.1:4455</code> unless you changed the port.</p>
+  </div></details>
+  <details class="fix"><summary>OBS shows a black window</summary><div class="body">
+    <p>In the <i>Window Capture</i> properties choose capture method <i>Windows 10 (1903 and up)</i> and re-select the <code>WolfTV-1</code> window. The window title must match <code>cl_wtvTitle</code>. The agent switches scenes but never changes sources.</p>
+  </div></details>
+  <details class="fix"><summary>Scene does not switch</summary><div class="body">
+    <p>Scene names are case-sensitive: <code>scene_live</code> / <code>scene_replay</code> / <code>scene_standby</code> must match OBS exactly.</p>
+  </div></details>
+  <details class="fix"><summary>No sound on stream / "silence" alerts</summary><div class="body">
+    <p>The Windows default playback device must be <code>CABLE Input</code>, and <code>audio_input</code> must be the <i>name of the OBS source</i> that captures <code>CABLE Output</code>. With <code>audio_autofix</code> the agent sends <code>snd_restart</code> to ET after <code>audio_silence_sec</code> of silence.</p>
+  </div></details>
+  <details class="fix"><summary>Replays fail with a checksum or "demo not found" error</summary><div class="body">
+    <p><code>replay_demo_dir</code> must equal the client's <code>cl_wtvDemoPath</code> (default <code>wtvdemos</code>), <code>cl_wtvDemo 1</code> must be in <code>et_args</code>, and the replay instance uses the same <code>fs_homepath</code> as the live one (do not set another). Test the whole replay sequence without touching the stream with <code>wolftv-agent.exe -dry-run</code>.</p>
+  </div></details>
+  <details class="fix"><summary>Game crashes right after joining a server with an old mod</summary><div class="body">
+    <p>Some very old mods (built for ET 2.60b) refuse the ET:Legacy 2.86 engine. Remove those servers from the rotation; the agent's watchdog restarts ET and the rotation moves on.</p>
+  </div></details>
+  <details class="fix"><summary>Something hung — what does the agent do?</summary><div class="body">
+    <p>If ET stops answering, the agent kills and relaunches it. If the agent itself stalls, it writes <code>hang-&lt;time&gt;.log</code> and exits; the autostart task restarts it and it re-attaches to the running ET. Crashes leave <code>crash-&lt;time&gt;.log</code> next to the agent. With <code>alert_webhook_url</code> set, every incident and its recovery is posted to Discord.</p>
+  </div></details>
+</section>
+
+<section id="updates">
+  <h2><span class="n">↻</span>Updates</h2>
+  <div class="tblw"><table>
+    <tr><th>Part</th><th>How</th></tr>
+    <tr><td><b>Agent</b></td><td>Type <code>update install</code> in the agent console, or use <i>System → Install</i> in the panel. It verifies the download, swaps the file and restarts — the stream keeps running. <code>"update_mode": "auto"</code> does it on its own.</td></tr>
+    <tr><td><b>Panel</b></td><td>Admins see a notice when a release is out. <i>System → Install panel</i>, or <code>sudo -u www-data php update.php --install</code>. <code>config.php</code> and <code>data/</code> are never touched; replaced files are backed up to <code>data/backups/</code>.</td></tr>
+    <tr><td><b>Client</b></td><td>Stop the broadcast, unpack the new release over the client folder (your <code>etmain</code> pk3s and the homepath stay), start again.</td></tr>
+  </table></div>
+</section>
+
+</main>
+</div>
+
+<footer>
+  <img src="assets/powered.png" alt="Powered by WolfTV">
+  WolfTV by Wahke &amp; the <a href="https://wolffiles.eu">Wolffiles.eu</a> team ·
+  <a href="https://github.com/wolffileseu/WolfTV_Client">Client</a> ·
+  <a href="https://github.com/wolffileseu/WolfTV_Agent">Agent</a> ·
+  <a href="https://github.com/wolffileseu/WolfTV_Web">Panel</a> ·
+  <a href="https://github.com/wolffileseu/WolfTV">this guide</a><br>
+  Wolfenstein: Enemy Territory is a trademark of its respective owners. WolfTV is based on <a href="https://www.etlegacy.com">ET: Legacy</a> (GPLv3).
+</footer>
+
+<script>
+// copy buttons
+document.querySelectorAll('.code button').forEach(b => b.addEventListener('click', () => {
+  const t = b.parentElement.querySelector('pre').innerText;
+  navigator.clipboard.writeText(t).then(() => {
+    b.textContent = 'Copied'; b.classList.add('done');
+    setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1400);
+  });
+}));
+// checklist with localStorage
+const KEY = 'wolftv-guide-check';
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+const items = [...document.querySelectorAll('#checklist li')];
+const prog = () => { document.getElementById('prog').textContent = items.filter(li => done[li.dataset.k]).length + ' / ' + items.length; };
+items.forEach(li => {
+  if (done[li.dataset.k]) li.classList.add('done');
+  li.addEventListener('click', () => {
+    done[li.dataset.k] = !done[li.dataset.k];
+    li.classList.toggle('done', !!done[li.dataset.k]);
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+    prog();
+  });
+});
+prog();
+// highlight current section in the sidebar and top nav
+const links = [...document.querySelectorAll('#toc a, .top nav a')];
+const targets = [...new Set(links.map(a => a.getAttribute('href')))].map(h => document.querySelector(h)).filter(Boolean);
+const obs = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-80px 0px -70% 0px' });
+targets.forEach(t => obs.observe(t));
+</script>
+</body>
+</html>
