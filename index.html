@@ -439,7 +439,7 @@ Get-Process wolftv-agent</pre></div></li>
   <p>On Linux, start it from your desktop session's autostart (or a user systemd unit inside the graphical session) with <code>Restart=on-failure</code>.</p>
 
   <h3 id="headless">Linux server without a screen <span class="tag">no OBS</span></h3>
-  <p>A Linux server (VPS) can run WolfTV on its own: the client draws into a virtual screen, and the agent streams that screen to Twitch with ffmpeg. No OBS, no scenes, no overlay, silent audio track.</p>
+  <p>A Linux server (VPS) can run WolfTV on its own: the client draws into a virtual screen, and the agent streams that screen to Twitch with ffmpeg. No OBS, no scenes, no overlay. The game sound is in the stream: the agent gives the server a virtual sound card (PulseAudio) and records it.</p>
   <ol class="steps">
     <li><b>One command</b> — installs the packages (any distro: apt, dnf, zypper, pacman, …), the latest client, the game data, <code>config.json</code> and the services:
       <div class="code"><span class="lbl">Shell</span><button>Copy</button><pre>curl -fsSLO https://github.com/wolffileseu/WolfTV_Agent/releases/latest/download/wolftv-agent
@@ -473,7 +473,7 @@ docker compose logs panel | grep admin</pre></div></li>
     <tr><td>Linux, Intel iGPU or AMD</td><td>ET renders on the GPU (VirtualGL), VA-API encodes</td><td>1080p</td></tr>
     <tr><td>Linux, NVIDIA</td><td>ET renders on the GPU (VirtualGL), NVENC encodes — install the NVIDIA driver first</td><td>1080p or more</td></tr>
     <tr><td>Windows with OBS</td><td>the graphics card renders, OBS encodes — the panel sets OBS's canvas size and fps</td><td>what the card does</td></tr>
-    <tr><td>Windows without OBS</td><td>ffmpeg grabs the ET window and encodes with NVENC, QuickSync or AMF (or x264)</td><td>what the card does</td></tr>
+    <tr><td>Windows without OBS</td><td>ffmpeg grabs the ET window and the sound from the virtual cable (<i>CABLE Output</i>) and encodes with NVENC, QuickSync or AMF (or x264)</td><td>what the card does</td></tr>
   </table></div>
   <ol class="steps">
     <li><b>Proxmox: Intel iGPU into the VM.</b> Up to 10th gen: GVT-g (<code>intel_iommu=on i915.enable_gvt=1</code> on the host, then add a <i>mdev</i> PCI device to the VM). 11th gen and newer: SR-IOV. Any card: full PCI passthrough. In the VM, <code>ls /dev/dri</code> must show <code>renderD128</code>.</li>
