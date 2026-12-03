@@ -194,9 +194,11 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
   <li class="sub"><a href="#overlay">Overlay</a></li>
   <li class="sub"><a href="#twitch">Connect Twitch</a></li>
   <li class="sub"><a href="#chat">Chat bridge</a></li>
+  <li class="sub"><a href="#viewers">Clips, vote, stats</a></li>
   <li><a href="#check">5 · Checklist</a></li>
   <li><a href="#troubleshooting">Troubleshooting</a></li>
   <li><a href="#updates">Updates</a></li>
+  <li><a href="#backup">Backup &amp; restore</a></li>
 </ol></aside>
 
 <main>
@@ -582,6 +584,7 @@ docker compose logs panel | grep admin</pre></div></li>
     <tr><td>Logs</td><td><code>docker compose logs -f wolftv</code> · <code>docker compose logs -f panel</code></td></tr>
     <tr><td>Stop / start everything</td><td><code>docker compose down</code> · <code>docker compose up -d</code> (data stays)</td></tr>
     <tr><td>Change the stream key / stream to YouTube or Kick</td><td>panel <i>System → Stream target</i>: service, (server,) key → <i>Save target</i>. The stream switches over in a few seconds; the panel's target wins over <code>TWITCH_STREAM_KEY</code>.</td></tr>
+    <tr><td>Backups</td><td>panel <i>Backup</i> (nightly, download, restore) — the files land in <code>./backups</code>; from the shell: <code>docker compose exec -u www-data panel php backup.php create</code> (see <a href="#backup">Backup &amp; restore</a>)</td></tr>
     <tr><td>Agent token (for a second panel)</td><td><code>docker compose exec wolftv cat /secrets/agent_token</code></td></tr>
     <tr><td>Delete everything incl. data</td><td><code>docker compose down -v</code> — careful, this removes the database and all settings</td></tr>
   </table></div>
@@ -791,6 +794,26 @@ docker compose logs panel | grep admin</pre></div></li>
     <tr><td><b>Client</b></td><td>stop the broadcast, unpack the new release over the client folder, start again</td><td><code>sudo ./wolftv-agent setup</code> again (keeps your config)</td><td><code>docker compose restart wolftv</code> — fetches a newer client on start</td></tr>
     <tr><td><b>System packages / image</b></td><td>—</td><td>your distribution's updates</td><td><code>docker compose build --pull &amp;&amp; docker compose up -d</code></td></tr>
   </table></div>
+</section>
+
+<section id="backup">
+  <h2><span class="n">⛁</span>Backup &amp; restore</h2>
+  <p class="lead">One zip holds everything you set up: the panel's database (servers, events, users, settings, chat, statistics) and the agent's settings (stream target and quality, chat, Twitch link, clips, own logo). Needs panel 1.8+ and agent 1.10+.</p>
+  <ol class="steps">
+    <li><b>Panel → Backup → Nightly backup:</b> <i>every night at 04:27</i>, keep the last 7, <i>with the agent's settings</i> → <i>Save</i>. <i>Make a backup now</i> makes one at once.</li>
+    <li><b>Keep a copy elsewhere:</b> <i>Download</i> — the zip contains passwords and keys, store it safely.</li>
+    <li><b>Restore:</b> <i>Restore…</i> next to a backup (or <i>Upload</i> one first), pick what to restore, type <code>RESTORE</code>. The current database is saved first; the agent keeps its token and restarts, the stream keeps running. Afterwards the users and passwords of the backup apply.</li>
+  </ol>
+  <div class="tblw"><table>
+    <tr><th>Where the backups are</th><th></th></tr>
+    <tr><td>Docker package</td><td><code>./backups</code> next to <code>docker-compose.yml</code> — survives <code>docker compose down -v</code></td></tr>
+    <tr><td>Own web server</td><td><code>data/panel-backups/</code> in the panel folder</td></tr>
+  </table></div>
+  <p><b>Moving to a new server:</b> install as usual (Docker: <code>docker compose up -d</code>), copy the zip into the backup folder (or upload it), <i>Restore…</i>. Tick <i>including the agent's config.json</i> only when the new camera is the same kind of machine — Windows and Linux/Docker paths differ.</p>
+  <div class="code"><span class="lbl">From a shell (Docker: prefix <code>docker compose exec -u www-data panel</code>)</span><button>Copy</button><pre>php backup.php list
+php backup.php create
+php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
+  <div class="warn"><b>Docker package before panel 1.8</b>Add the line <code>- ./backups:/var/www/html/data/panel-backups</code> under <code>volumes:</code> of the <code>panel</code> service (the current <code>docker-compose.yml</code> has it), then <code>docker compose build --pull &amp;&amp; docker compose up -d</code> — the new image also allows big uploads.</div>
 </section>
 
 </main>

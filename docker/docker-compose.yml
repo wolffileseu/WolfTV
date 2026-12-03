@@ -92,6 +92,7 @@ services:
       SECURE_COOKIES: "0"              # "1" behind an HTTPS proxy (first start only)
     volumes:
       - panel:/var/www/html
+      - ./backups:/var/www/html/data/panel-backups   # panel -> Backup (nightly, download, restore)
       - secrets:/secrets:ro
     depends_on:
       - db
