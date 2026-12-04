@@ -818,6 +818,9 @@ docker compose logs panel | grep admin</pre></div></li>
   <details class="fix"><summary>"Bad GUID: Duplicate etkey" nach einem Neustart des ganzen Rechners oder Containers</summary><div class="body">
     <p>Der Server hält noch die vorherige Sitzung der Kamera. Nach seinem Timeout gibt er sie frei; ein Neustart nur des Agents löst das nie aus (ET läuft weiter). Dauert es an, wechsel auf einen anderen Server und komm später zurück.</p>
   </div></details>
+  <details class="fix"><summary>„duplicate guid“ (silEnT) / „Duplicate NGUID“ (N!tmod) im Stream</summary><div class="body">
+    <p>Der Server hat zwei Spieler mit demselben Schlüssel gesehen. Agent v1.11.1–v1.12.1 ließ die Kamerawinkel den Ordner des Live-ET mitbenutzen, dadurch war der Schlüssel des Mods gleich: Aktualisiere den Agent auf <b>v1.12.2</b> oder neuer, er startet die Winkel dann mit eigenen Ordnern neu. Spielst du selbst vom Stream-PC mit demselben ET-Ordner auf dem Server? Dann nimm zum Spielen eine eigene ET:Legacy-Installation.</p>
+  </div></details>
   <details class="fix"><summary>Replays scheitern mit einem Checksum- oder "demo not found"-Fehler</summary><div class="body">
     <p><code>replay_demo_dir</code> muss gleich <code>cl_wtvDemoPath</code> sein (Standard <code>wtvdemos</code>), <code>cl_wtvDemo 1</code> muss in <code>et_args</code> stehen. Teste mit <code>wolftv-agent.exe -dry-run</code>.</p>
   </div></details>
@@ -898,7 +901,7 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <tr><td>Server-Slots</td><td>jeder Winkel ist ein weiterer Zuschauer auf dem Server</td></tr>
     <tr><td>Rechner</td><td>jeder Winkel braucht etwa so viel CPU/GPU und RAM wie der Live-ET (720p auf einer starken CPU, mehr mit GPU)</td></tr>
     <tr><td>Ports</td><td>Pipes <code>8800</code>–<code>8802</code> auf <code>127.0.0.1</code> (<code>angle_pipe_base</code>), nichts zu öffnen</td></tr>
-    <tr><td>Dateien</td><td>WolfTV-Client 1.5+: Die Winkel nutzen den Ordner des Live-ET, jeder mit eigener Key-Datei (<code>etmain/etkey-a2</code> …) — kein zusätzlicher Speicherplatz. Ältere Clients: eigene Ordner <code>angles/a2</code> … neben der <code>config.json</code> (Mods verlinkt, nach dem Client-Update löschbar)</td></tr>
+    <tr><td>Dateien</td><td>jeder Winkel hat einen eigenen Ordner <code>angles/a2</code> … neben der <code>config.json</code>, die Mods des Live-ET-Ordners sind dort verlinkt — kein Download, kein zusätzlicher Speicherplatz. Eigene Ordner sind nötig: Mods wie silEnT und N!tmod erkennen einen Spieler an einer Key-Datei in diesem Ordner</td></tr>
     <tr><td>Windows ohne OBS</td><td>nicht unterstützt — nimm OBS</td></tr>
   </table></div>
 </section>

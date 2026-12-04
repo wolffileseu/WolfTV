@@ -818,6 +818,9 @@ docker compose logs panel | grep admin</pre></div></li>
   <details class="fix"><summary>"Bad GUID: Duplicate etkey" after restarting the whole machine or container</summary><div class="body">
     <p>The server still holds the camera's previous session. It frees it after its timeout; restarting only the agent never causes this (ET keeps running). If it lasts, switch to another server and come back later.</p>
   </div></details>
+  <details class="fix"><summary>"duplicate guid" (silEnT) / "Duplicate NGUID" (N!tmod) on the stream</summary><div class="body">
+    <p>The server saw two players with the same key. Agent v1.11.1–v1.12.1 let the camera angles share the live ET folder, so the mod's key was the same: update the agent to <b>v1.12.2</b> or later, it restarts the angles with their own folders. Do you play on that server yourself from the stream PC with the same ET folder? Then use a separate ET:Legacy install for playing.</p>
+  </div></details>
   <details class="fix"><summary>Replays fail with a checksum or "demo not found" error</summary><div class="body">
     <p><code>replay_demo_dir</code> must equal <code>cl_wtvDemoPath</code> (default <code>wtvdemos</code>), <code>cl_wtvDemo 1</code> must be in <code>et_args</code>. Test with <code>wolftv-agent.exe -dry-run</code>.</p>
   </div></details>
@@ -898,7 +901,7 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <tr><td>Server slots</td><td>every angle is one more spectator on the server</td></tr>
     <tr><td>Machine</td><td>every angle costs about as much CPU/GPU and RAM as the live ET (720p on a strong CPU, more with a GPU)</td></tr>
     <tr><td>Ports</td><td>pipes <code>8800</code>–<code>8802</code> on <code>127.0.0.1</code> (<code>angle_pipe_base</code>), nothing to open</td></tr>
-    <tr><td>Files</td><td>WolfTV client 1.5+: the angles use the live ET folder, each with its own key file (<code>etmain/etkey-a2</code> …) — no extra disk space. Older clients: own folders <code>angles/a2</code> … next to <code>config.json</code> (mods linked, can be deleted after the client update)</td></tr>
+    <tr><td>Files</td><td>every angle has its own folder <code>angles/a2</code> … next to <code>config.json</code>, with the mods of the live ET folder linked in — no download, no extra disk space. Own folders are needed: mods like silEnT and N!tmod recognise a player by a key file in that folder</td></tr>
     <tr><td>Windows without OBS</td><td>not supported — use OBS</td></tr>
   </table></div>
 </section>
