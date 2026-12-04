@@ -90,6 +90,7 @@ services:
       WOLFTV_ADMIN_PASSWORD: ""        # empty = random, printed in the log once
       TWITCH_CHANNEL: ""               # your channel name, for the player on the watch page
       SECURE_COOKIES: "0"              # "1" behind an HTTPS proxy (first start only)
+      WOLFTV_TRUSTED_PROXIES: ""       # behind a reverse proxy: its exact address (e.g. "172.20.0.5"), never a whole range
     volumes:
       - panel:/var/www/html
       - ./backups:/var/www/html/data/panel-backups   # panel -> Backup (nightly, download, restore)

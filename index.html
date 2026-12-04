@@ -407,6 +407,10 @@ figure.shot { margin: 18px 0; max-width: 900px; }
     <figure><a href="assets/shots/stats.webp"><img src="assets/shots/stats.webp" alt="Panel: Stats page" loading="lazy" width="1600" height="1000"></a><figcaption><b>Stats</b> — time on air, servers, maps, players on camera</figcaption></figure>
     <figure><a href="assets/shots/overlay.webp"><img src="assets/shots/overlay.webp" alt="Panel: Overlay settings" loading="lazy" width="1600" height="1000"></a><figcaption><b>Overlay</b> — the OBS browser source</figcaption></figure>
     <figure><a href="assets/shots/system.webp"><img src="assets/shots/system.webp" alt="Panel: System page" loading="lazy" width="1600" height="1000"></a><figcaption><b>System</b> — updates, stream target, stream quality</figcaption></figure>
+    <figure><a href="assets/shots/agent.webp"><img src="assets/shots/agent.webp" alt="Panel: System page, Agent and Health cards" loading="lazy" width="1600" height="1000"></a><figcaption><b>System → Agent</b> — agent and client version, update, restart, health of every loop</figcaption></figure>
+    <figure><a href="assets/shots/backup.webp"><img src="assets/shots/backup.webp" alt="Panel: Backup page" loading="lazy" width="1600" height="1000"></a><figcaption><b>Backup</b> — one zip of panel and agent, nightly copies, restore</figcaption></figure>
+    <figure><a href="assets/shots/cameras.webp"><img src="assets/shots/cameras.webp" alt="Panel: Settings, Cameras card with three cameras" loading="lazy" width="1600" height="1000"></a><figcaption><b>Settings → Cameras</b> — several agents, one panel</figcaption></figure>
+    <figure><a href="assets/shots/passwords.webp"><img src="assets/shots/passwords.webp" alt="Panel: Rotation page, Server passwords card" loading="lazy" width="1600" height="1000"></a><figcaption><b>Rotation → Server passwords</b> — for password-protected servers</figcaption></figure>
     <figure class="phone"><a href="assets/shots/phone-control.webp"><img src="assets/shots/phone-control.webp" alt="Panel on a phone: Control page" loading="lazy" width="390" height="844"></a><figcaption>On the phone — Control</figcaption></figure>
     <figure class="phone"><a href="assets/shots/phone-angles.webp"><img src="assets/shots/phone-angles.webp" alt="Panel on a phone: Angles page" loading="lazy" width="390" height="844"></a><figcaption>On the phone — Angles</figcaption></figure>
   </div>
@@ -517,6 +521,7 @@ figure.shot { margin: 18px 0; max-width: 900px; }
   <div class="code"><span class="lbl">PowerShell (as administrator)</span><button>Copy</button><pre>New-NetFirewallRule -DisplayName "WolfTV Agent" -Direction Inbound -Protocol TCP `
   -LocalPort 8788 -RemoteAddress 203.0.113.10 -Action Allow</pre></div>
   <div class="warn"><b>Never expose 8788 to the whole internet</b>The agent speaks plain HTTP, so the token travels unencrypted. If the panel is on another network, prefer a VPN (WireGuard, Tailscale) or put a TLS reverse proxy in front. A router port forward must be limited to the web server's address. Ports 8790/8791 (ET), 8800–8802 (camera angles) and 4455 (OBS) stay on <code>127.0.0.1</code>.</div>
+  <div class="note"><b>Pipe token (agent v1.12.6 + client 1.6.0)</b>The agent creates a random secret in <code>pipe-token</code> next to <code>config.json</code> and hands it to every ET it starts. A WolfTV 1.6 client then only obeys the agent: another program on the same PC can no longer send console commands to ET or push the agent off its pipe. Nothing to set up. Keep the file with the agent (it is not part of a backup; a new one is made if it is missing, and the agent restarts ETs that still expect the old one). Older clients keep working without this protection.</div>
   <p>Test from the web server: <code>curl -H "Authorization: Bearer YOUR_TOKEN" http://STREAM_PC_IP:8788/status</code> — JSON = good, <code>401</code> = wrong token, timeout = firewall or IP.</p>
 
   <h3 id="autostart">7 · Autostart</h3>
@@ -611,7 +616,7 @@ mkdir paks &amp;&amp; cp /path/to/etmain/pak0.pk3 /path/to/etmain/pak1.pk3 /path
 docker compose logs panel | grep admin</pre></div></li>
     <li><b>Open</b> <code>http://SERVER:8080</code>, log in as <code>admin</code> and change the password under <i>Settings</i>. The panel already knows the agent — skip <a href="#panel">step 3</a> and go to <a href="#use">First broadcast</a>.</li>
   </ol>
-  <div class="note"><b>On the internet</b>Put a TLS reverse proxy (Caddy, nginx, Traefik) in front of port 8080 and set <code>SECURE_COOKIES: "1"</code> for the panel before the first start. The agent port is not published at all — only the panel talks to it, inside Docker.</div>
+  <div class="note"><b>On the internet</b>Put a TLS reverse proxy (Caddy, nginx, Traefik) in front of port 8080 and set <code>SECURE_COOKIES: "1"</code> for the panel before the first start. Put the proxy's own address into <code>WOLFTV_TRUSTED_PROXIES</code> (exact address, never a whole range), so sign-in limits and the vote count the visitor's address, not the proxy's. The agent port is not published at all — only the panel talks to it, inside Docker.</div>
 
   <h3 id="dk-compose">2 · The compose file</h3>
   <div class="tblw"><table>
@@ -628,6 +633,7 @@ docker compose logs panel | grep admin</pre></div></li>
     <tr><td><code>TWITCH_CHANNEL</code></td><td>panel</td><td>your channel name, for the player on the public watch page</td></tr>
     <tr><td><code>WOLFTV_ADMIN_USER</code>, <code>WOLFTV_ADMIN_PASSWORD</code></td><td>panel</td><td>first admin; an empty password is generated and printed once</td></tr>
     <tr><td><code>SECURE_COOKIES</code></td><td>panel</td><td><code>"1"</code> behind HTTPS</td></tr>
+    <tr><td><code>WOLFTV_TRUSTED_PROXIES</code></td><td>panel</td><td>address of your reverse proxy (comma separated); only then <code>X-Forwarded-For</code> is believed</td></tr>
     <tr><td><code>TZ</code></td><td>all</td><td>time zone (event times)</td></tr>
   </table></div>
   <p><b>Graphics card:</b> uncomment in the <code>wolftv</code> service</p>
@@ -863,10 +869,11 @@ docker compose logs panel | grep admin</pre></div></li>
   <div class="tblw"><table>
     <tr><th>Part</th><th>Windows</th><th>Linux server</th><th>Docker</th></tr>
     <tr><td><b>Agent</b></td><td colspan="3">Panel <i>System → Install</i> (or <code>update install</code> in the agent window). It checks the download, swaps the file and restarts — the stream keeps running. <code>"update_mode": "auto"</code> does it on its own. The live ET and the camera angles keep running and are taken over by the new agent (it keeps looking for 2 minutes if ET answers late).</td></tr>
-    <tr><td><b>Panel</b></td><td colspan="3">Admins see a notice when a release is out: <i>System → Install panel</i>. <code>config.php</code> and <code>data/</code> are never touched.</td></tr>
+    <tr><td><b>Panel</b></td><td colspan="3">Admins see a notice when a release is out: <i>System → Install panel</i>. <code>config.php</code> and <code>data/</code> are never touched. Behind a reverse proxy on a normal web server: set <code>'security' =&gt; ['trusted_proxies' =&gt; ['10.0.0.5']]</code> in <code>config.php</code> (panel 1.12.3+).</td></tr>
     <tr><td><b>Client</b></td><td>stop the broadcast, unpack the new release over the client folder, start again</td><td><code>sudo ./wolftv-agent setup</code> again (keeps your config)</td><td><code>docker compose restart wolftv</code> — fetches a newer client on start</td></tr>
     <tr><td><b>System packages / image</b></td><td>—</td><td>your distribution's updates</td><td><code>docker compose build --pull &amp;&amp; docker compose up -d</code></td></tr>
   </table></div>
+  <p><b>Order for client 1.6.0:</b> update the agent to v1.12.6 first, then the client. Both stay compatible with the older other part; the pipe token only protects once both are new.</p>
   <p><b>Docker:</b> agent and panel update themselves like above — the agent lives in the <code>camera</code> volume, the panel in the <code>panel</code> volume, so a new image is not needed for a new WolfTV version. Rebuild the images only for newer system packages (ffmpeg, Xvfb, PHP).</p>
 </section>
 
@@ -918,7 +925,7 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     The angle windows exist only while their angle runs (the agent starts them a few seconds after the live camera is on the server). <i>Game Capture</i> (“Capture specific window”) or <i>Window Capture</i> with the method <i>Windows 10 (1903 and up)</i> both work. Black picture? Tick <i>Multi-adapter compatibility</i> in the source — an ET started while you are logged in over Remote Desktop renders on the remote display adapter. Leave the remote session with <code>tscon %sessionname% /dest:console</code> (admin prompt) instead of closing it, so the desktop keeps rendering on the graphics card.</li>
     <li><b>Without OBS</b> (Linux / Docker, the agent streams itself): nothing to set up — the agent moves the window on air onto the picture it records and draws the picture in picture itself.</li>
   </ol>
-  <figure class="shot"><a href="assets/shots/angles.webp"><img src="assets/shots/angles.webp" alt="Panel: Angles page — three cameras, angle 3 on air, angle 2 as picture in picture" loading="lazy" width="1600" height="1000"></a>
+  <figure class="shot"><a href="assets/shots/angles.webp"><img src="assets/shots/angles.webp" alt="Panel: Angles page — three cameras, angle 1 on air, angles 2 and 3 ready" loading="lazy" width="1600" height="1000"></a>
     <figcaption>Show → Angles: every camera small, <i>On air</i> cuts, <i>PiP</i> shows one small in the corner</figcaption></figure>
   <div class="tblw"><table>
     <tr><th>Good to know</th><th></th></tr>

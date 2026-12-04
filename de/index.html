@@ -407,6 +407,10 @@ figure.shot { margin: 18px 0; max-width: 900px; }
     <figure><a href="../assets/shots/stats.webp"><img src="../assets/shots/stats.webp" alt="Panel: Seite Stats" loading="lazy" width="1600" height="1000"></a><figcaption><b>Stats</b> – Sendezeit, Server, Maps, Spieler vor der Kamera</figcaption></figure>
     <figure><a href="../assets/shots/overlay.webp"><img src="../assets/shots/overlay.webp" alt="Panel: Overlay-Einstellungen" loading="lazy" width="1600" height="1000"></a><figcaption><b>Overlay</b> – die OBS-Browserquelle</figcaption></figure>
     <figure><a href="../assets/shots/system.webp"><img src="../assets/shots/system.webp" alt="Panel: Seite System" loading="lazy" width="1600" height="1000"></a><figcaption><b>System</b> – Updates, Stream-Ziel, Stream-Qualität</figcaption></figure>
+    <figure><a href="../assets/shots/agent.webp"><img src="../assets/shots/agent.webp" alt="Panel: Seite System, Karten Agent und Health" loading="lazy" width="1600" height="1000"></a><figcaption><b>System → Agent</b> – Agent- und Client-Version, Update, Neustart, Zustand jeder Schleife</figcaption></figure>
+    <figure><a href="../assets/shots/backup.webp"><img src="../assets/shots/backup.webp" alt="Panel: Seite Backup" loading="lazy" width="1600" height="1000"></a><figcaption><b>Backup</b> – ein Zip von Panel und Agent, nächtliche Kopien, Wiederherstellen</figcaption></figure>
+    <figure><a href="../assets/shots/cameras.webp"><img src="../assets/shots/cameras.webp" alt="Panel: Settings, Karte Cameras mit drei Kameras" loading="lazy" width="1600" height="1000"></a><figcaption><b>Settings → Cameras</b> – mehrere Agents, ein Panel</figcaption></figure>
+    <figure><a href="../assets/shots/passwords.webp"><img src="../assets/shots/passwords.webp" alt="Panel: Seite Rotation, Karte Server passwords" loading="lazy" width="1600" height="1000"></a><figcaption><b>Rotation → Server passwords</b> – für Server mit Passwort</figcaption></figure>
     <figure class="phone"><a href="../assets/shots/phone-control.webp"><img src="../assets/shots/phone-control.webp" alt="Panel auf dem Handy: Seite Control" loading="lazy" width="390" height="844"></a><figcaption>Auf dem Handy – Control</figcaption></figure>
     <figure class="phone"><a href="../assets/shots/phone-angles.webp"><img src="../assets/shots/phone-angles.webp" alt="Panel auf dem Handy: Seite Angles" loading="lazy" width="390" height="844"></a><figcaption>Auf dem Handy – Angles</figcaption></figure>
   </div>
@@ -517,6 +521,7 @@ figure.shot { margin: 18px 0; max-width: 900px; }
   <div class="code"><span class="lbl">PowerShell (als Administrator)</span><button>Kopieren</button><pre>New-NetFirewallRule -DisplayName "WolfTV Agent" -Direction Inbound -Protocol TCP `
   -LocalPort 8788 -RemoteAddress 203.0.113.10 -Action Allow</pre></div>
   <div class="warn"><b>Öffne 8788 nie fürs ganze Internet</b>Der Agent spricht reines HTTP, der Token geht also unverschlüsselt durchs Netz. Steht das Panel in einem anderen Netz, nimm lieber ein VPN (WireGuard, Tailscale) oder setz einen TLS-Reverse-Proxy davor. Eine Portweiterleitung im Router muss auf die Adresse des Webservers beschränkt sein. Die Ports 8790/8791 (ET), 8800–8802 (Kamera-Winkel) und 4455 (OBS) bleiben auf <code>127.0.0.1</code>.</div>
+  <div class="note"><b>Pipe-Token (Agent v1.12.6 + Client 1.6.0)</b>Der Agent legt ein zufälliges Geheimnis in <code>pipe-token</code> neben der <code>config.json</code> an und gibt es jedem ET mit, den er startet. Ein WolfTV-1.6-Client gehorcht dann nur noch dem Agent: Ein anderes Programm auf demselben PC kann ET keine Konsolenbefehle mehr schicken und den Agent nicht mehr von seiner Pipe verdrängen. Nichts einzurichten. Lass die Datei beim Agent (sie gehört nicht zum Backup; fehlt sie, wird eine neue angelegt, und der Agent startet ETs neu, die noch die alte erwarten). Ältere Clients laufen ohne diesen Schutz weiter.</div>
   <p>Teste vom Webserver aus: <code>curl -H "Authorization: Bearer YOUR_TOKEN" http://STREAM_PC_IP:8788/status</code> — JSON = gut, <code>401</code> = falscher Token, Timeout = Firewall oder IP.</p>
 
   <h3 id="autostart">7 · Autostart</h3>
@@ -611,7 +616,7 @@ mkdir paks &amp;&amp; cp /path/to/etmain/pak0.pk3 /path/to/etmain/pak1.pk3 /path
 docker compose logs panel | grep admin</pre></div></li>
     <li><b>Öffne</b> <code>http://SERVER:8080</code>, melde dich als <code>admin</code> an und ändere das Passwort unter <i>Settings</i>. Das Panel kennt den Agent schon — überspringe <a href="#panel">Schritt 3</a> und mach mit der <a href="#use">ersten Sendung</a> weiter.</li>
   </ol>
-  <div class="note"><b>Im Internet</b>Setz einen TLS-Reverse-Proxy (Caddy, nginx, Traefik) vor Port 8080 und setze <code>SECURE_COOKIES: "1"</code> für das Panel vor dem ersten Start. Der Agent-Port wird gar nicht veröffentlicht — nur das Panel spricht mit ihm, innerhalb von Docker.</div>
+  <div class="note"><b>Im Internet</b>Setz einen TLS-Reverse-Proxy (Caddy, nginx, Traefik) vor Port 8080 und setze <code>SECURE_COOKIES: "1"</code> für das Panel vor dem ersten Start. Trag die eigene Adresse des Proxys in <code>WOLFTV_TRUSTED_PROXIES</code> ein (genaue Adresse, nie ein ganzer Bereich), damit Anmeldesperre und Abstimmung die Adresse des Besuchers zählen, nicht die des Proxys. Der Agent-Port wird gar nicht veröffentlicht — nur das Panel spricht mit ihm, innerhalb von Docker.</div>
 
   <h3 id="dk-compose">2 · Die Compose-Datei</h3>
   <div class="tblw"><table>
@@ -628,6 +633,7 @@ docker compose logs panel | grep admin</pre></div></li>
     <tr><td><code>TWITCH_CHANNEL</code></td><td>panel</td><td>dein Kanalname, für den Player auf der öffentlichen Watch-Seite</td></tr>
     <tr><td><code>WOLFTV_ADMIN_USER</code>, <code>WOLFTV_ADMIN_PASSWORD</code></td><td>panel</td><td>erster Admin; bei leerem Passwort wird eins erzeugt und einmal ausgegeben</td></tr>
     <tr><td><code>SECURE_COOKIES</code></td><td>panel</td><td><code>"1"</code> hinter HTTPS</td></tr>
+    <tr><td><code>WOLFTV_TRUSTED_PROXIES</code></td><td>panel</td><td>Adresse deines Reverse-Proxys (durch Komma getrennt); nur dann wird <code>X-Forwarded-For</code> geglaubt</td></tr>
     <tr><td><code>TZ</code></td><td>alle</td><td>Zeitzone (Event-Zeiten)</td></tr>
   </table></div>
   <p><b>Grafikkarte:</b> im Dienst <code>wolftv</code> einkommentieren</p>
@@ -863,10 +869,11 @@ docker compose logs panel | grep admin</pre></div></li>
   <div class="tblw"><table>
     <tr><th>Teil</th><th>Windows</th><th>Linux-Server</th><th>Docker</th></tr>
     <tr><td><b>Agent</b></td><td colspan="3">Panel <i>System → Install</i> (oder <code>update install</code> im Agent-Fenster). Er prüft den Download, tauscht die Datei aus und startet neu — der Stream läuft weiter. <code>"update_mode": "auto"</code> macht das von allein. Der Live-ET und die Kamerawinkel laufen weiter und werden vom neuen Agent übernommen (antwortet ET verspätet, sucht er 2 Minuten lang weiter).</td></tr>
-    <tr><td><b>Panel</b></td><td colspan="3">Admins sehen einen Hinweis, sobald ein Release da ist: <i>System → Install panel</i>. <code>config.php</code> und <code>data/</code> werden nie angefasst.</td></tr>
+    <tr><td><b>Panel</b></td><td colspan="3">Admins sehen einen Hinweis, sobald ein Release da ist: <i>System → Install panel</i>. <code>config.php</code> und <code>data/</code> werden nie angefasst. Hinter einem Reverse-Proxy auf einem normalen Webserver: <code>'security' =&gt; ['trusted_proxies' =&gt; ['10.0.0.5']]</code> in <code>config.php</code> setzen (Panel 1.12.3+).</td></tr>
     <tr><td><b>Client</b></td><td>Sendung stoppen, das neue Release über den Client-Ordner entpacken, wieder starten</td><td><code>sudo ./wolftv-agent setup</code> noch einmal (behält deine Config)</td><td><code>docker compose restart wolftv</code> — holt beim Start einen neueren Client</td></tr>
     <tr><td><b>Systempakete / Image</b></td><td>—</td><td>die Updates deiner Distribution</td><td><code>docker compose build --pull &amp;&amp; docker compose up -d</code></td></tr>
   </table></div>
+  <p><b>Reihenfolge für Client 1.6.0:</b> erst den Agent auf v1.12.6 bringen, dann den Client. Beide bleiben mit dem älteren Gegenstück verträglich; der Pipe-Token schützt erst, wenn beide neu sind.</p>
   <p><b>Docker:</b> Agent und Panel aktualisieren sich selbst wie oben — der Agent liegt im Volume <code>camera</code>, das Panel im Volume <code>panel</code>, für eine neue WolfTV-Version braucht es also kein neues Image. Die Images nur für neuere Systempakete (ffmpeg, Xvfb, PHP) neu bauen.</p>
 </section>
 
@@ -918,7 +925,7 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     Die Fenster der Winkel gibt es nur, solange der Winkel läuft (der Agent startet sie wenige Sekunden, nachdem die Live-Kamera auf dem Server ist). <i>Spielaufnahme (Game Capture)</i> („Bestimmtes Fenster aufnehmen“) oder <i>Fensteraufnahme (Window Capture)</i> mit der Methode <i>Windows 10 (1903 und neuer)</i> funktionieren beide. Schwarzes Bild? Hak in der Quelle <i>Multi-Adapter-Kompatibilität (Multi-adapter compatibility)</i> an — ein ET, das gestartet wird, während du per Remotedesktop angemeldet bist, zeichnet über den Remote-Grafikadapter. Verlass die Remote-Sitzung mit <code>tscon %sessionname% /dest:console</code> (Eingabeaufforderung als Admin) statt sie zu schließen, dann zeichnet der Desktop weiter auf der Grafikkarte.</li>
     <li><b>Ohne OBS</b> (Linux / Docker, der Agent streamt selbst): nichts einzurichten — der Agent legt das Fenster auf Sendung auf das Bild, das er aufnimmt, und zeichnet Bild im Bild selbst.</li>
   </ol>
-  <figure class="shot"><a href="../assets/shots/angles.webp"><img src="../assets/shots/angles.webp" alt="Panel: Seite Angles — drei Kameras, Winkel 3 auf Sendung, Winkel 2 als Bild im Bild" loading="lazy" width="1600" height="1000"></a>
+  <figure class="shot"><a href="../assets/shots/angles.webp"><img src="../assets/shots/angles.webp" alt="Panel: Seite Angles — drei Kameras, Winkel 1 auf Sendung, Winkel 2 und 3 bereit" loading="lazy" width="1600" height="1000"></a>
     <figcaption>Show → Angles: jede Kamera klein, <i>On air</i> schneidet, <i>PiP</i> zeigt eine klein in der Ecke</figcaption></figure>
   <div class="tblw"><table>
     <tr><th>Gut zu wissen</th><th></th></tr>

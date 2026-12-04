@@ -13,7 +13,10 @@ A 24/7 Wolfenstein: Enemy Territory broadcast on Twitch, made of three parts:
 <p align="center">
   <a href="assets/shots/stream.webp"><img src="assets/shots/stream.webp" alt="The broadcast" width="49%"></a>
   <a href="assets/shots/angles.webp"><img src="assets/shots/angles.webp" alt="Panel: camera angles" width="49%"></a>
+  <a href="assets/shots/control.webp"><img src="assets/shots/control.webp" alt="Panel: Control" width="49%"></a>
+  <a href="assets/shots/agent.webp"><img src="assets/shots/agent.webp" alt="Panel: agent version, update and health" width="49%"></a>
 </p>
+<p align="center"><sub>Every page and the phone view: <a href="https://wolffileseu.github.io/WolfTV/#tour">screenshots in the guide</a>.</sub></p>
 
 ## 📖 Installation guide
 
