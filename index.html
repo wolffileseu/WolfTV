@@ -729,6 +729,7 @@ docker compose logs panel | grep admin</pre></div></li>
     <li><b>Copy the overlay URL</b> (<code>https://your-panel/overlay.php?token=…</code>; with several cameras it carries <code>&amp;cam=N</code>).</li>
     <li><b>OBS → scene <code>Live</code> → <i>Browser</i> source</b> with that URL, size = stream resolution, above the window capture. Add the same source to <code>Live 2</code>…<code>Live 4</code> if you use camera angles (<i>Add Existing</i>).</li>
   </ol>
+  <p><b>Player on air:</b> a bar at the top centre shows the player the camera follows with his team's flag — the game's own Axis / Allies flag, which the agent reads from <code>etmain/pak0.pk3</code> on the stream PC (agent v1.13.0+, panel v1.13.0+; switch: <i>Overlay → Player on air</i>). It hides in free cam and during replays. WolfTV client 1.7.0+ removes the game's own “Following …” and “Press L to open Limbo Menu …” lines from the picture for every mod (<code>cl_wtvHideSpecText 0</code> shows them again); the agent's own overlay without OBS writes <code>Following: name (Axis)</code>.</p>
 
   <h3 id="twitch">Connect Twitch <span class="tag">optional</span></h3>
   <p>For automatic stream titles, VOD markers, automatic clips, the viewer count in the statistics and posting into the Twitch chat:</p>
@@ -791,6 +792,9 @@ docker compose logs panel | grep admin</pre></div></li>
   <p class="lead">The panel shows the agent's exact error. Find it below.</p>
 
   <h3>Panel ↔ agent</h3>
+  <details class="fix"><summary>The agent stopped on its own</summary><div class="body">
+    <p>Start it again and look at its log: since v1.13.0 the first lines say how the previous run ended (<code>runlog: previous agent run …</code>) — <i>ended normally</i> with the reason (signal, restart, update, crash restart, stall), <i>DIED of a Go runtime error</i> with the place, or <i>ENDED WITHOUT A WORD</i> (closed from outside: console window, Task Manager, PC shutdown or sleep, the system). A <code>health:</code> line every 10 minutes shows memory and goroutines. Send the agent log and <code>crash-fatal.log</code> (next to <code>config.json</code>) along with the report.</p>
+  </div></details>
   <details class="fix"><summary>"the agent rejected the panel's token (HTTP 401)"</summary><div class="body">
     <p>The panel's agent token and the agent's <code>token</code> differ. Copy the value from <code>config.json</code> into the panel's <i>Settings → Agent token</i>. A changed token in <code>config.json</code> needs an agent restart. Watch for spaces.</p>
   </div></details>

@@ -729,6 +729,7 @@ docker compose logs panel | grep admin</pre></div></li>
     <li><b>Kopier die Overlay-URL</b> (<code>https://your-panel/overlay.php?token=…</code>; bei mehreren Kameras hängt <code>&amp;cam=N</code> dran).</li>
     <li><b>OBS → Szene <code>Live</code> → Quelle <i>Browser</i></b> mit dieser URL, Größe = Stream-Auflösung, über der Fensteraufnahme (Window Capture). Füg dieselbe Quelle zu <code>Live 2</code>…<code>Live 4</code> hinzu, wenn du Kamera-Winkel nutzt (<i>Add Existing</i>).</li>
   </ol>
+  <p><b>Spieler im Bild:</b> Eine Leiste oben in der Mitte zeigt den Spieler, dem die Kamera folgt, mit der Flagge seines Teams — die Axis-/Allies-Flagge aus dem Spiel selbst, die der Agent aus der <code>etmain/pak0.pk3</code> auf dem Stream-PC liest (Agent ab v1.13.0, Panel ab v1.13.0; Schalter: <i>Overlay → Player on air</i>). In der freien Kamera und während Replays verschwindet sie. Der WolfTV-Client ab 1.7.0 entfernt die Zeilen „Following …“ und „Press L to open Limbo Menu …“ des Spiels aus dem Bild, bei jedem Mod (<code>cl_wtvHideSpecText 0</code> zeigt sie wieder); das eigene Overlay des Agents ohne OBS schreibt <code>Following: Name (Axis)</code>.</p>
 
   <h3 id="twitch">Twitch verbinden <span class="tag">optional</span></h3>
   <p>Für automatische Stream-Titel, VOD-Marker, automatische Clips, die Zuschauerzahl in der Statistik und Nachrichten in den Twitch-Chat:</p>
@@ -791,6 +792,9 @@ docker compose logs panel | grep admin</pre></div></li>
   <p class="lead">Das Panel zeigt den genauen Fehler des Agents. Such ihn unten.</p>
 
   <h3>Panel ↔ Agent</h3>
+  <details class="fix"><summary>Der Agent ist von selbst ausgegangen</summary><div class="body">
+    <p>Starte ihn wieder und schau in sein Log: Seit v1.13.0 sagen die ersten Zeilen, wie die letzte Sitzung endete (<code>runlog: previous agent run …</code>) — <i>ended normally</i> mit dem Grund (Signal, Neustart, Update, Absturz-Neustart, Hänger), <i>DIED of a Go runtime error</i> mit der Stelle, oder <i>ENDED WITHOUT A WORD</i> (von außen beendet: Konsolenfenster, Task-Manager, PC heruntergefahren oder im Ruhezustand, das System). Eine <code>health:</code>-Zeile alle 10 Minuten zeigt Speicher und Goroutinen. Schick das Agent-Log und die <code>crash-fatal.log</code> (neben der <code>config.json</code>) mit.</p>
+  </div></details>
   <details class="fix"><summary>"the agent rejected the panel's token (HTTP 401)"</summary><div class="body">
     <p>Der Agent-Token im Panel und der <code>token</code> des Agents stimmen nicht überein. Kopier den Wert aus <code>config.json</code> in <i>Settings → Agent token</i> im Panel. Nach einer Token-Änderung in <code>config.json</code> muss der Agent neu starten. Achte auf Leerzeichen.</p>
   </div></details>
