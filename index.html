@@ -52,7 +52,11 @@ kbd { font-family: var(--mono); font-size: .85em; border: 1px solid var(--line);
 
 /* layout */
 .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 230px 1fr; gap: 44px; }
-aside { position: sticky; top: 76px; align-self: start; padding: 34px 0; font-size: 14px; }
+aside { position: sticky; top: 76px; align-self: start; padding: 34px 6px 34px 0; font-size: 14px;
+  max-height: calc(100vh - 76px); overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+aside::-webkit-scrollbar { width: 6px; }
+aside::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
 aside ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
 aside li { margin: 2px 0; }
 aside a { border: 0; color: var(--dim); display: block; padding: 4px 10px; border-left: 2px solid var(--line); }
@@ -151,6 +155,17 @@ footer img { height: 30px; display: block; margin: 0 auto 10px; }
 .shots figure.phone a { background: var(--bg); }
 .shots figure.phone img { width: auto; max-width: 100%; max-height: 420px; margin: 0 auto; }
 figure.shot { margin: 18px 0; max-width: 900px; }
+
+/* lightbox */
+.lb { position: fixed; inset: 0; z-index: 100; background: rgba(5,6,9,.92); display: none; align-items: center; justify-content: center; padding: 48px 20px 20px; cursor: zoom-out; }
+.lb.open { display: flex; }
+.lb img { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); cursor: default; }
+.lb .cap { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: var(--dim); font-size: 13px; }
+.lb button { position: absolute; top: 10px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg2); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+.lb button:hover { border-color: var(--brand); }
+.lb .nav { top: 50%; transform: translateY(-50%); right: auto; }
+.lb .prev { left: 14px; } .lb .next { left: auto; right: 14px; }
+@media print { .lb { display: none !important; } }
 </style>
 </head>
 <body>
@@ -780,6 +795,7 @@ docker compose logs panel | grep admin</pre></div></li>
       <li>Test with <code>curl -H "Authorization: Bearer TOKEN" http://IP:8788/status</code> <i>from the web server</i>.</li>
       <li>Docker: <code>docker compose logs wolftv</code> — the camera container must be up.</li>
     </ul>
+    <p>“Agent offline (no answer … ago, next try in …)” or “Agent busy”: panel 1.12.2+ waits at most 8 s for the agent, then answers at once for 15 s instead of blocking the web server (which showed as 503 errors). It clears by itself as soon as the agent answers again.</p>
   </div></details>
   <details class="fix"><summary>"blocked by a Cloudflare challenge" (server list)</summary><div class="body">
     <p>The wolffiles.eu tracker sometimes answers datacenter IPs with a browser challenge. Retry later, ask the wolffiles.eu team to allow your server's IP, and meanwhile add servers to the rotation by hand.</p>
@@ -807,6 +823,13 @@ docker compose logs panel | grep admin</pre></div></li>
   <details class="fix"><summary>OBS shows a black window / scene does not switch</summary><div class="body">
     <p>Capture method <i>Windows 10 (1903 and up)</i> and re-select <code>WolfTV-1</code>; the title must match <code>cl_wtvTitle</code>. Scene names are case-sensitive and must match <code>scene_live</code> / <code>scene_replay</code> / <code>scene_standby</code>.</p>
   </div></details>
+  <details class="fix"><summary>Camera angle black in OBS (<code>Live 2</code> / picture in picture)</summary><div class="body">
+    <ul>
+      <li>Is there a window <code>WolfTV-A2</code> at all (taskbar, Alt-Tab)? No: look for <code>angles:</code> lines in the agent log — the angle starts only when the live camera is on the server, and stays off on a server that refused it (<i>Angles</i> page shows a note).</li>
+      <li>Window there but black in OBS: in the source tick <i>Multi-adapter compatibility</i>, or use <i>Window Capture</i> with <i>Windows 10 (1903 and up)</i>. Typical after starting ET over Remote Desktop — leave the session with <code>tscon %sessionname% /dest:console</code>.</li>
+      <li>After an agent update the live camera shows free cam and there are no angles: agent before 1.12.4 sometimes did not take the running ET over — press <i>Start</i> once in the panel, then update.</li>
+    </ul>
+  </div></details>
 
   <h3>Game client</h3>
   <details class="fix"><summary>The agent cannot find or start ET</summary><div class="body">
@@ -819,7 +842,7 @@ docker compose logs panel | grep admin</pre></div></li>
     <p>The server still holds the camera's previous session. It frees it after its timeout; restarting only the agent never causes this (ET keeps running). If it lasts, switch to another server and come back later.</p>
   </div></details>
   <details class="fix"><summary>"duplicate guid" (silEnT) / "Duplicate NGUID" (N!tmod) on the stream</summary><div class="body">
-    <p>The server saw two players with the same key. Agent v1.11.1–v1.12.1 let the camera angles share the live ET folder, so the mod's key was the same: update the agent to <b>v1.12.2</b> or later, it restarts the angles with their own folders. Do you play on that server yourself from the stream PC with the same ET folder? Then use a separate ET:Legacy install for playing.</p>
+    <p>The server saw two players with the same key. Agent v1.11.1–v1.12.1 let the camera angles share the live ET folder, so the mod's key was the same: update the agent to <b>v1.12.2</b> or later, it restarts the angles with their own folders. Still there? A key file was copied into <code>angles/a2</code> (e.g. the whole <code>nitmod</code> folder with <code>nkey.dat</code>): agent <b>v1.12.5</b> deletes such copies before every angle start (log <code>angles: angle 2 had a copy of …</code>); or stop the agent and delete <code>angles/a2</code>, it is rebuilt. Do you play on that server yourself from the stream PC with the same ET folder? Then use a separate ET:Legacy install for playing.</p>
   </div></details>
   <details class="fix"><summary>Replays fail with a checksum or "demo not found" error</summary><div class="body">
     <p><code>replay_demo_dir</code> must equal <code>cl_wtvDemoPath</code> (default <code>wtvdemos</code>), <code>cl_wtvDemo 1</code> must be in <code>et_args</code>. Test with <code>wolftv-agent.exe -dry-run</code>.</p>
@@ -839,11 +862,12 @@ docker compose logs panel | grep admin</pre></div></li>
   <h2><span class="n">↻</span>Updates</h2>
   <div class="tblw"><table>
     <tr><th>Part</th><th>Windows</th><th>Linux server</th><th>Docker</th></tr>
-    <tr><td><b>Agent</b></td><td colspan="3">Panel <i>System → Install</i> (or <code>update install</code> in the agent window). It checks the download, swaps the file and restarts — the stream keeps running. <code>"update_mode": "auto"</code> does it on its own.</td></tr>
+    <tr><td><b>Agent</b></td><td colspan="3">Panel <i>System → Install</i> (or <code>update install</code> in the agent window). It checks the download, swaps the file and restarts — the stream keeps running. <code>"update_mode": "auto"</code> does it on its own. The live ET and the camera angles keep running and are taken over by the new agent (it keeps looking for 2 minutes if ET answers late).</td></tr>
     <tr><td><b>Panel</b></td><td colspan="3">Admins see a notice when a release is out: <i>System → Install panel</i>. <code>config.php</code> and <code>data/</code> are never touched.</td></tr>
     <tr><td><b>Client</b></td><td>stop the broadcast, unpack the new release over the client folder, start again</td><td><code>sudo ./wolftv-agent setup</code> again (keeps your config)</td><td><code>docker compose restart wolftv</code> — fetches a newer client on start</td></tr>
     <tr><td><b>System packages / image</b></td><td>—</td><td>your distribution's updates</td><td><code>docker compose build --pull &amp;&amp; docker compose up -d</code></td></tr>
   </table></div>
+  <p><b>Docker:</b> agent and panel update themselves like above — the agent lives in the <code>camera</code> volume, the panel in the <code>panel</code> volume, so a new image is not needed for a new WolfTV version. Rebuild the images only for newer system packages (ffmpeg, Xvfb, PHP).</p>
 </section>
 
 <section id="backup">
@@ -890,7 +914,8 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
   <p class="lead">One broadcast, up to four cameras on the <b>same server</b>: next to its live ET the agent starts more WolfTV clients as spectators, each following another player, and cuts between them — a hard cut to a camera that is already on the action, plus picture in picture. Needs agent 1.11+ and panel 1.11+. (<a href="#cameras">Several cameras</a> above are separate broadcasts.)</p>
   <ol class="steps">
     <li><b>Panel → Show → Angles:</b> <i>Cameras</i> 2, 3 or 4 (admin), tick <i>Director cuts between the angles</i> → <i>Save</i>. Within a few seconds the agent starts the extra clients (<code>WolfTV-A2</code>, <code>WolfTV-A3</code>, …) on the server on air; the multiview shows each of them.</li>
-    <li><b>With OBS:</b> add one scene per angle — <code>Live 2</code>, <code>Live 3</code>, <code>Live 4</code> — each with a <i>Window Capture</i> of the window <code>WolfTV-A2</code>, <code>WolfTV-A3</code>, <code>WolfTV-A4</code> (same size and filters as in <code>Live</code>) plus the <code>CABLE Output</code> sound source and your overlay (<i>Add Existing</i> — only angle 1 has sound). Picture in picture is put into the scene on air by the agent (agent 1.12+). Other scene names: <code>scene_angles</code> in <code>config.json</code>.</li>
+    <li><b>With OBS:</b> add one scene per angle — <code>Live 2</code>, <code>Live 3</code>, <code>Live 4</code> — each with a <i>Window Capture</i> of the window <code>WolfTV-A2</code>, <code>WolfTV-A3</code>, <code>WolfTV-A4</code> (same size and filters as in <code>Live</code>) plus the <code>CABLE Output</code> sound source and your overlay (<i>Add Existing</i> — only angle 1 has sound). Picture in picture is put into the scene on air by the agent (agent 1.12+). Other scene names: <code>scene_angles</code> in <code>config.json</code>.<br>
+    The angle windows exist only while their angle runs (the agent starts them a few seconds after the live camera is on the server). <i>Game Capture</i> (“Capture specific window”) or <i>Window Capture</i> with the method <i>Windows 10 (1903 and up)</i> both work. Black picture? Tick <i>Multi-adapter compatibility</i> in the source — an ET started while you are logged in over Remote Desktop renders on the remote display adapter. Leave the remote session with <code>tscon %sessionname% /dest:console</code> (admin prompt) instead of closing it, so the desktop keeps rendering on the graphics card.</li>
     <li><b>Without OBS</b> (Linux / Docker, the agent streams itself): nothing to set up — the agent moves the window on air onto the picture it records and draws the picture in picture itself.</li>
   </ol>
   <figure class="shot"><a href="assets/shots/angles.webp"><img src="assets/shots/angles.webp" alt="Panel: Angles page — three cameras, angle 3 on air, angle 2 as picture in picture" loading="lazy" width="1600" height="1000"></a>
@@ -901,7 +926,9 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <tr><td>Server slots</td><td>every angle is one more spectator on the server</td></tr>
     <tr><td>Machine</td><td>every angle costs about as much CPU/GPU and RAM as the live ET (720p on a strong CPU, more with a GPU)</td></tr>
     <tr><td>Ports</td><td>pipes <code>8800</code>–<code>8802</code> on <code>127.0.0.1</code> (<code>angle_pipe_base</code>), nothing to open</td></tr>
-    <tr><td>Files</td><td>every angle has its own folder <code>angles/a2</code> … next to <code>config.json</code>, with the mods of the live ET folder linked in — no download, no extra disk space. Own folders are needed: mods like silEnT and N!tmod recognise a player by a key file in that folder</td></tr>
+    <tr><td>Files</td><td>every angle has its own folder <code>angles/a2</code> … next to <code>config.json</code>, with the mods of the live ET folder linked in — no download, no extra disk space. Own folders are needed: mods like silEnT and N!tmod recognise a player by a key file in that folder. Do not copy anything into them: before every start the agent deletes key files there that are copies of the live camera's (agent 1.12.5)</td></tr>
+    <tr><td>Server refuses a second camera</td><td>if a server drops the live camera twice within 45 s of an angle joining, the angles stay off on that server for 6 hours instead of costing the broadcast (Discord alert, note on the Angles page; agent 1.12.3)</td></tr>
+    <tr><td>Agent update</td><td>the angles keep running; the updated agent takes them and the live ET over</td></tr>
     <tr><td>Windows without OBS</td><td>not supported — use OBS</td></tr>
   </table></div>
 </section>
@@ -993,8 +1020,52 @@ const targets = [...new Set(links.map(a => a.getAttribute('href')))].map(h => do
 const obs = new IntersectionObserver(es => es.forEach(e => {
   if (!e.isIntersecting) return;
   links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+  // keep the active entry visible in the (scrollable) sidebar
+  const cur = document.querySelector('#toc a.on');
+  const side = document.querySelector('aside');
+  if (cur && side) {
+    const r = cur.getBoundingClientRect(), b = side.getBoundingClientRect();
+    if (r.top < b.top + 40 || r.bottom > b.bottom - 40) side.scrollTop += r.top - b.top - b.height / 3;
+  }
 }), { rootMargin: '-80px 0px -70% 0px' });
 targets.forEach(t => obs.observe(t));
+
+// lightbox: pictures open on the page and close with ×, Esc or a click beside them
+(() => {
+  const shots = [...document.querySelectorAll('a[href*="assets/shots/"]')];
+  if (!shots.length) return;
+  const lb = document.createElement('div');
+  lb.className = 'lb';
+  lb.innerHTML = '<button type="button" class="x" aria-label="Close">×</button>'
+    + '<button type="button" class="nav prev" aria-label="‹">‹</button><button type="button" class="nav next" aria-label="›">›</button>'
+    + '<img alt=""><div class="cap"></div>';
+  document.body.appendChild(lb);
+  const img = lb.querySelector('img'), cap = lb.querySelector('.cap');
+  let at = 0;
+  const show = i => {
+    at = (i + shots.length) % shots.length;
+    const a = shots[at], fc = a.closest('figure')?.querySelector('figcaption');
+    img.src = a.href; img.alt = a.querySelector('img')?.alt || '';
+    cap.textContent = fc ? fc.textContent : '';
+    lb.classList.add('open'); document.body.style.overflow = 'hidden';
+  };
+  const hide = () => { lb.classList.remove('open'); document.body.style.overflow = ''; img.removeAttribute('src'); };
+  shots.forEach((a, i) => a.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; // new tab still works
+    e.preventDefault(); show(i);
+  }));
+  lb.addEventListener('click', e => {
+    if (e.target.closest('.prev')) show(at - 1);
+    else if (e.target.closest('.next')) show(at + 1);
+    else if (e.target !== img) hide();
+  });
+  document.addEventListener('keydown', e => {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') hide();
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
+})();
 </script>
 </body>
 </html>
