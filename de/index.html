@@ -918,24 +918,26 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <tr><td>Backup</td><td>enthält die Einstellungen der Agents aller Kameras</td></tr>
   </table></div>
   <p>Kamera 1 ist immer der Agent aus <i>Settings → Agent URL / token</i>. Wenn du eine Kamera löschst, entfernt das Panel ihre Events, Statistiken und Einstellungen; der Agent selbst läuft weiter.</p>
-  <h3 id="two-games">Zwei Kameras auf einem PC (ET + RTCW)</h3>
-  <p>Ein Windows-Benutzer reicht: Starte den Agent zweimal, jeden aus seinem eigenen Ordner mit eigener <code>config.json</code> (Agent 1.14.1+). Die Agents erkennen ihr Spiel an <code>et_exe_name</code> und beenden deshalb nie das Spiel des anderen.</p>
+  <h3 id="two-games">Mehrere Kameras auf einem PC (ET + RTCW + TrueCombat:Elite)</h3>
+  <p>Ein Windows-Benutzer reicht: Starte einen Agent pro Spiel, jeden aus seinem eigenen Ordner mit eigener <code>config.json</code> (Agent 1.14.1+). Ein Agent beendet jeden anderen Prozess mit seinem <code>et_exe_name</code> als Streuner, deshalb braucht <b>jeder Agent einen eigenen exe-Namen</b> &mdash; darum läuft die TC:E-Kamera mit einer umbenannten Kopie des ET-Clients.</p>
   <div class="tblw"><table>
-    <tr><th><code>config.json</code></th><th>ET</th><th>RTCW</th></tr>
-    <tr><td><code>game</code></td><td><code>"et"</code></td><td><code>"rtcw"</code></td></tr>
-    <tr><td><code>listen</code></td><td><code>:8788</code></td><td><code>:8789</code></td></tr>
-    <tr><td><code>pipe_addr</code> / <code>replay_pipe_addr</code></td><td>z. B. 8790 / 8791</td><td>z. B. 8890 / 8891</td></tr>
-    <tr><td><code>et_exe_name</code></td><td><code>wolftv.exe</code></td><td><code>wolftv-rtcw.x86.exe</code></td></tr>
-    <tr><td><code>obs_path</code></td><td>das normale OBS</td><td>eine Kopie, z. B. <code>C:\\OBS-RTCW\\bin\\64bit\\obs64.exe</code></td></tr>
-    <tr><td><code>obs_args</code></td><td><code>["--multi"]</code></td><td><code>["--multi", "--portable"]</code></td></tr>
-    <tr><td><code>obs_addr</code></td><td><code>localhost:4455</code></td><td><code>localhost:4456</code></td></tr>
+    <tr><th><code>config.json</code></th><th>ET</th><th>RTCW</th><th>TrueCombat:Elite</th></tr>
+    <tr><td><code>game</code></td><td><code>"et"</code></td><td><code>"rtcw"</code></td><td><code>"et"</code> (TC:E ist eine ET-Mod)</td></tr>
+    <tr><td><code>listen</code></td><td><code>:8788</code></td><td><code>:8789</code></td><td><code>:8787</code></td></tr>
+    <tr><td><code>pipe_addr</code> / <code>replay_pipe_addr</code></td><td>z. B. 8790 / 8791</td><td>z. B. 8890 / 8891</td><td>z. B. 8990 / 8991</td></tr>
+    <tr><td><code>et_exe_name</code></td><td><code>wolftv.exe</code></td><td><code>wolftv-rtcw.x86.exe</code></td><td><code>wolftv-tce.exe</code> (umbenannte Kopie)</td></tr>
+    <tr><td><code>obs_path</code></td><td>das normale OBS</td><td>eine Kopie, z. B. <code>C:\\OBS-RTCW\\bin\\64bit\\obs64.exe</code></td><td>eine zweite Kopie, z. B. <code>C:\\OBS-TCE\\bin\\64bit\\obs64.exe</code></td></tr>
+    <tr><td><code>obs_args</code></td><td><code>["--multi"]</code></td><td><code>["--multi", "--portable"]</code></td><td><code>["--multi", "--portable"]</code></td></tr>
+    <tr><td><code>obs_addr</code></td><td><code>localhost:4455</code></td><td><code>localhost:4456</code></td><td><code>localhost:4457</code></td></tr>
   </table></div>
   <ol class="steps">
     <li><b>Zweites OBS:</b> Kopiere den Ordner <code>C:\Program Files\obs-studio</code> nach z. B. <code>C:\OBS-RTCW</code>. Mit <code>--portable</code> behält die Kopie eigene Szenen, ein eigenes Profil (zweiter Twitch-Kanal) und eigene Einstellungen. Starte sie einmal und stell unter <i>Werkzeuge → WebSocket-Servereinstellungen (Tools → WebSocket Server Settings)</i> den Port <code>4456</code> ein.</li>
     <li><b>Ton:</b> Beide Spiele laufen über dasselbe Gerät. Nimm in jedem OBS statt Desktop-Audio eine Quelle <i>Anwendungsaudioaufnahme (Application Audio Capture)</i> mit der exe des jeweiligen Spiels.</li>
     <li><b>Grafikkarte:</b> Aktuelle NVIDIA-Treiber erlauben auf GeForce-Karten mehrere NVENC-Encodes gleichzeitig — zwei 1080p-Streams (z. B. mit einer GTX 1080) sind kein Problem. Wähl in beiden OBS <i>NVIDIA NVENC H.264</i>.</li>
     <li>Öffne beide Agent-Ports nur für die IP des Panels und trag beide als Kameras ein.</li>
-  </ol>
+      <li><b>TrueCombat:Elite:</b> TC:E ist eine ET-Mod, die Kamera ist also der WolfTV-ET-Client (<b>1.7.1+</b>: TC:E-Kills und die TC:E-Spectator-Texte). Kopiere den WolfTV-Ordner nach z. B. <code>C:\Stream\TCE\WolfTV</code>, benenne dort <code>wolftv.exe</code> in <code>wolftv-tce.exe</code> um und leg den <code>tcetest</code>-Ordner von TC:E neben <code>etmain</code> (mit <code>pak0</code>&ndash;<code>pak2.pk3</code>) und <code>legacy</code>. Der Windows-Client ist 32-Bit, das brauchen die Spielmodule von TC:E. Lass <code>et_path</code> des dritten Agents auf <code>wolftv-tce.exe</code> zeigen und gib ihm eigene <code>et_args</code>: <code>fs_homepath</code> z. B. <code>C:\Stream\TCE\livehome</code>, <code>fs_game tcetest</code>, <code>cl_wtvPort 8990</code> (= <code>pipe_addr</code>), <code>cl_wtvTitle WolfTV-TCE</code>; seine OBS-Kopie nutzt WebSocket-Port <code>4457</code> und nimmt den Ton von <code>wolftv-tce.exe</code> auf.</li>
+    <li><b>Last:</b> Jedes Spiel hat bis zu zwei Spielfenster (Live + Replay) und einen OBS-Encode. Starte mit drei Spielen erst ohne Kamerawinkel / Bild-im-Bild und behalte die GPU- und CPU-Last im Task-Manager im Blick.</li>
+</ol>
 </section>
 
 <section id="angles">
