@@ -485,7 +485,10 @@ figure.shot { margin: 18px 0; max-width: 900px; }
               <span class="s">"+set"</span>, <span class="s">"cl_wtvDemo"</span>, <span class="s">"1"</span>,
               <span class="s">"+set"</span>, <span class="s">"cl_wtvFallback"</span>, <span class="s">"1"</span>,
               <span class="s">"+set"</span>, <span class="s">"s_initsound"</span>, <span class="s">"1"</span>,
-              <span class="s">"+set"</span>, <span class="s">"db_mode"</span>, <span class="s">"2"</span>],
+              <span class="s">"+set"</span>, <span class="s">"db_mode"</span>, <span class="s">"2"</span>,
+              <span class="s">"+set"</span>, <span class="s">"b_backupcvars"</span>, <span class="s">"0"</span>,
+              <span class="s">"+set"</span>, <span class="s">"snaps"</span>, <span class="s">"40"</span>,
+              <span class="s">"+set"</span>, <span class="s">"rate"</span>, <span class="s">"90000"</span>],
   <span class="k">"resolution"</span>: <span class="s">"1080p"</span>,
   <span class="k">"pipe_addr"</span>: <span class="s">"127.0.0.1:8790"</span>,
 
@@ -509,6 +512,7 @@ figure.shot { margin: 18px 0; max-width: 900px; }
     <tr><td><code>fs_homepath</code></td><td>ein eigener Ordner für die heruntergeladenen Maps, Configs und Demos des Streams.</td></tr>
     <tr><td><code>cl_wtvPort</code> / <code>pipe_addr</code></td><td>zweimal derselbe Port (<code>8790</code>). <code>replay_pipe_addr</code> nutzt einen anderen (<code>8791</code>).</td></tr>
     <tr><td><code>cl_wtvTitle</code></td><td>der Fenstertitel, den OBS in <code>Live</code> aufnimmt; das Replay-Fenster heißt <code>WolfTV-Replay</code>.</td></tr>
+    <tr><td><code>b_backupcvars</code>, <code>snaps</code>, <code>rate</code></td><td>nur ET (Vorlagen ab Agent 1.15): <code>b_backupcvars 0</code> verhindert, dass ETPro bei jeder korrigierten Cvar eine neue <code>cvar_backup</code>-Datei schreibt; <code>snaps 40</code> / <code>rate 90000</code> holen jeden Snapshot, den der Server schickt (er begrenzt selbst). Eine ältere <code>config.json</code> wird nicht geändert — selbst ergänzen; Winkel und Replays bekommen sie trotzdem.</td></tr>
     <tr><td><code>obs_password</code>, Szenennamen</td><td>genau wie in OBS (Groß-/Kleinschreibung zählt); <code>scene_angles</code> zählt nur bei Kamera-Winkeln. Mit <code>obs_path</code> startet der Agent OBS selbst; lass es leer, wenn du OBS selbst startest.</td></tr>
     <tr><td><code>replay_demo_dir</code></td><td>muss gleich dem <code>cl_wtvDemoPath</code> des Clients sein (Standard <code>wtvdemos</code>). <code>replay_enabled: false</code> läuft ohne Replays.</td></tr>
   </table></div>
@@ -576,7 +580,7 @@ chmod +x wolftv-agent &amp;&amp; sudo ./wolftv-agent setup</pre></div>
   <ul>
     <li>Installiert die Pakete mit dem Paketmanager deiner Distribution: virtueller Bildschirm (Xvfb), OpenGL (Mesa), ffmpeg, PulseAudio — und mit GPU auch VirtualGL und die Grafiktreiber.</li>
     <li>Lädt den neuesten WolfTV-Client herunter, prüft ihn und kopiert die Spieldaten.</li>
-    <li>Schreibt die <code>config.json</code> (zufälliger Token, kein OBS, dein Stream-Key, CPU-schonende Grafik). Eine vorhandene wird nie angefasst.</li>
+    <li>Schreibt die <code>config.json</code> (zufälliger Token, kein OBS, dein Stream-Key, CPU-schonende Grafik, ET auf 30 fps begrenzt). Eine vorhandene wird nie angefasst. Ein Server kann die Bildrate anheben: Mods erzwingen <code>sv_cvar</code>-/forcecvar-Regeln wie <code>com_maxfps IN 40 125</code> (ET:Legacy-Standardconfigs) oder <code>IN 43 125</code> (silEnT), dann rendert die Kamera 40–43 fps und braucht etwa 40 % mehr CPU. Der Stream selbst bleibt bei 30 fps.</li>
     <li>Installiert und startet zwei Dienste: <code>wolftv-xvfb</code> (der virtuelle Bildschirm) und <code>wolftv-agent</code>. Ohne systemd schreibt es <code>start.sh</code>.</li>
   </ul>
   <p>Installationsordner: <code>/opt/wolftv</code> (als root) oder <code>~/wolftv</code>; der Agent und seine <code>config.json</code> liegen darin in <code>agent/</code>. Weiter: das <a href="#panel">Web-Panel</a>.</p>
@@ -944,7 +948,7 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
   <h2><span class="n">⊞</span>Kamera-Winkel</h2>
   <p class="lead">Eine Übertragung, bis zu vier Kameras auf dem <b>gleichen Server</b>: Neben seinem Live-ET startet der Agent weitere WolfTV-Clients als Zuschauer, die jeweils einem anderen Spieler folgen, und schneidet zwischen ihnen — ein harter Schnitt auf eine Kamera, die schon bei der Action ist, dazu Bild im Bild (PiP). Du brauchst Agent 1.11+ und Panel 1.11+. (<a href="#cameras">Mehrere Kameras</a> weiter oben sind getrennte Übertragungen.)</p>
   <ol class="steps">
-    <li><b>Panel → Show → Angles:</b> <i>Cameras</i> 2, 3 oder 4 (Admin), Haken bei <i>Director cuts between the angles</i> → <i>Save</i>. Nach ein paar Sekunden startet der Agent die zusätzlichen Clients (<code>WolfTV-A2</code>, <code>WolfTV-A3</code>, …) auf dem Server, der gerade läuft; die Multiview zeigt jeden davon.</li>
+    <li><b>Panel → Show → Angles:</b> <i>Cameras</i> 2, 3 oder 4 (Admin; 3 ist die sichere Wahl, siehe <i>Verbindungen pro IP</i> unten), Haken bei <i>Director cuts between the angles</i> → <i>Save</i>. Nach ein paar Sekunden startet der Agent die zusätzlichen Clients (<code>WolfTV-A2</code>, <code>WolfTV-A3</code>, …) auf dem Server, der gerade läuft; die Multiview zeigt jeden davon.</li>
     <li><b>Mit OBS:</b> Leg pro Winkel eine Szene an — <code>Live 2</code>, <code>Live 3</code>, <code>Live 4</code> — jede mit einer <i>Fensteraufnahme (Window Capture)</i> des Fensters <code>WolfTV-A2</code>, <code>WolfTV-A3</code>, <code>WolfTV-A4</code> (gleiche Größe und Filter wie in <code>Live</code>), dazu die Tonquelle <code>CABLE Output</code> und dein Overlay (<i>Vorhandene hinzufügen (Add Existing)</i> — nur Winkel 1 hat Ton). Bild im Bild setzt der Agent selbst in die Szene auf Sendung (Agent 1.12+). Andere Szenennamen: <code>scene_angles</code> in der <code>config.json</code>.<br>
     Die Fenster der Winkel gibt es nur, solange der Winkel läuft (der Agent startet sie wenige Sekunden, nachdem die Live-Kamera auf dem Server ist). <i>Spielaufnahme (Game Capture)</i> („Bestimmtes Fenster aufnehmen“) oder <i>Fensteraufnahme (Window Capture)</i> mit der Methode <i>Windows 10 (1903 und neuer)</i> funktionieren beide. Schwarzes Bild? Hak in der Quelle <i>Multi-Adapter-Kompatibilität (Multi-adapter compatibility)</i> an — ein ET, das gestartet wird, während du per Remotedesktop angemeldet bist, zeichnet über den Remote-Grafikadapter. Verlass die Remote-Sitzung mit <code>tscon %sessionname% /dest:console</code> (Eingabeaufforderung als Admin) statt sie zu schließen, dann zeichnet der Desktop weiter auf der Grafikkarte.</li>
     <li><b>Ohne OBS</b> (Linux / Docker, der Agent streamt selbst): nichts einzurichten — der Agent legt das Fenster auf Sendung auf das Bild, das er aufnimmt, und zeichnet Bild im Bild selbst.</li>
@@ -958,6 +962,7 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <tr><td>Rechner</td><td>jeder Winkel braucht etwa so viel CPU/GPU und RAM wie der Live-ET (720p auf einer starken CPU, mehr mit GPU)</td></tr>
     <tr><td>Ports</td><td>Pipes <code>8800</code>–<code>8802</code> auf <code>127.0.0.1</code> (<code>angle_pipe_base</code>), nichts zu öffnen</td></tr>
     <tr><td>Dateien</td><td>jeder Winkel hat einen eigenen Ordner <code>angles/a2</code> … neben der <code>config.json</code>, die Mods des Live-ET-Ordners sind dort verlinkt — kein Download, kein zusätzlicher Speicherplatz. Eigene Ordner sind nötig: Mods wie silEnT und N!tmod erkennen einen Spieler an einer Key-Datei in diesem Ordner. Kopier nichts hinein: vor jedem Start löscht der Agent dort Key-Dateien, die Kopien der Live-Kamera sind (Agent 1.12.5)</td></tr>
+    <tr><td>Verbindungen pro IP</td><td>viele Mods erlauben nur wenige Clients von einer IP: N!tmod 3 (<code>ip_max_clients</code>), NoQuarter 3, ETrun 3, ETPub/etmod 4 (<code>g_maxConnsPerIP</code>). Jede Kamera zählt, ebenso jeder, der von der Adresse des Stream-PCs spielt — <b>Live + 2 Winkel ist die sichere Vorgabe</b>. Ein aus diesem Grund abgelehnter Winkel bleibt auf diesem Server 6 Stunden aus (Discord-Alarm <code>angles-blocked</code>; Agent 1.15+ mit einem WolfTV-Client neuer als 1.7.3 / RTCW 1.0.3 — ältere Clients melden den Ablehnungstext nicht, der Winkel versucht es dann weiter)</td></tr>
     <tr><td>Server lehnt eine zweite Kamera ab</td><td>wirft ein Server die Live-Kamera zweimal innerhalb von 45 s nach dem Beitritt eines Winkels raus, bleiben die Winkel auf diesem Server 6 Stunden aus, statt die Sendung zu stören (Discord-Alarm, Hinweis auf der Angles-Seite; Agent 1.12.3)</td></tr>
     <tr><td>Agent-Update</td><td>die Winkel laufen weiter; der aktualisierte Agent übernimmt sie und den Live-ET</td></tr>
     <tr><td>Windows ohne OBS</td><td>nicht unterstützt — nimm OBS</td></tr>

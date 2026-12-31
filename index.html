@@ -485,7 +485,10 @@ figure.shot { margin: 18px 0; max-width: 900px; }
               <span class="s">"+set"</span>, <span class="s">"cl_wtvDemo"</span>, <span class="s">"1"</span>,
               <span class="s">"+set"</span>, <span class="s">"cl_wtvFallback"</span>, <span class="s">"1"</span>,
               <span class="s">"+set"</span>, <span class="s">"s_initsound"</span>, <span class="s">"1"</span>,
-              <span class="s">"+set"</span>, <span class="s">"db_mode"</span>, <span class="s">"2"</span>],
+              <span class="s">"+set"</span>, <span class="s">"db_mode"</span>, <span class="s">"2"</span>,
+              <span class="s">"+set"</span>, <span class="s">"b_backupcvars"</span>, <span class="s">"0"</span>,
+              <span class="s">"+set"</span>, <span class="s">"snaps"</span>, <span class="s">"40"</span>,
+              <span class="s">"+set"</span>, <span class="s">"rate"</span>, <span class="s">"90000"</span>],
   <span class="k">"resolution"</span>: <span class="s">"1080p"</span>,
   <span class="k">"pipe_addr"</span>: <span class="s">"127.0.0.1:8790"</span>,
 
@@ -509,6 +512,7 @@ figure.shot { margin: 18px 0; max-width: 900px; }
     <tr><td><code>fs_homepath</code></td><td>a separate folder for the stream's downloaded maps, configs and demos.</td></tr>
     <tr><td><code>cl_wtvPort</code> / <code>pipe_addr</code></td><td>the same port twice (<code>8790</code>). <code>replay_pipe_addr</code> uses another one (<code>8791</code>).</td></tr>
     <tr><td><code>cl_wtvTitle</code></td><td>the window title OBS captures in <code>Live</code>; the replay window is <code>WolfTV-Replay</code>.</td></tr>
+    <tr><td><code>b_backupcvars</code>, <code>snaps</code>, <code>rate</code></td><td>ET only (agent 1.15+ templates): <code>b_backupcvars 0</code> stops ETPro writing a new <code>cvar_backup</code> file each time it corrects a cvar; <code>snaps 40</code> / <code>rate 90000</code> take every snapshot the server sends (it limits them itself). An older <code>config.json</code> is not changed — add them yourself; angles and replays get them anyway.</td></tr>
     <tr><td><code>obs_password</code>, scene names</td><td>exactly as in OBS (case matters); <code>scene_angles</code> only matters with camera angles. <code>obs_path</code> lets the agent start OBS; leave empty if you start it yourself.</td></tr>
     <tr><td><code>replay_demo_dir</code></td><td>must equal the client's <code>cl_wtvDemoPath</code> (default <code>wtvdemos</code>). <code>replay_enabled: false</code> runs without replays.</td></tr>
   </table></div>
@@ -576,7 +580,7 @@ chmod +x wolftv-agent &amp;&amp; sudo ./wolftv-agent setup</pre></div>
   <ul>
     <li>Installs the packages with your distribution's package manager: virtual screen (Xvfb), OpenGL (Mesa), ffmpeg, PulseAudio — and with a GPU also VirtualGL and the video drivers.</li>
     <li>Downloads and checks the latest WolfTV client, copies the game data.</li>
-    <li>Writes <code>config.json</code> (random token, no OBS, your stream key, CPU-friendly graphics). An existing one is never touched.</li>
+    <li>Writes <code>config.json</code> (random token, no OBS, your stream key, CPU-friendly graphics, ET capped at 30 fps). An existing one is never touched. A server can raise the frame rate: mods enforce <code>sv_cvar</code> / forcecvar rules such as <code>com_maxfps IN 40 125</code> (ET:Legacy default configs) or <code>IN 43 125</code> (silEnT), and the camera then renders 40–43 fps, about 40 % more CPU. The stream itself stays at 30 fps.</li>
     <li>Installs and starts two services: <code>wolftv-xvfb</code> (the virtual screen) and <code>wolftv-agent</code>. Without systemd it writes <code>start.sh</code>.</li>
   </ul>
   <p>Install folder: <code>/opt/wolftv</code> (as root) or <code>~/wolftv</code>; the agent and its <code>config.json</code> live in <code>agent/</code> inside it. Next: the <a href="#panel">web panel</a>.</p>
@@ -944,7 +948,7 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
   <h2><span class="n">⊞</span>Camera angles</h2>
   <p class="lead">One broadcast, up to four cameras on the <b>same server</b>: next to its live ET the agent starts more WolfTV clients as spectators, each following another player, and cuts between them — a hard cut to a camera that is already on the action, plus picture in picture. Needs agent 1.11+ and panel 1.11+. (<a href="#cameras">Several cameras</a> above are separate broadcasts.)</p>
   <ol class="steps">
-    <li><b>Panel → Show → Angles:</b> <i>Cameras</i> 2, 3 or 4 (admin), tick <i>Director cuts between the angles</i> → <i>Save</i>. Within a few seconds the agent starts the extra clients (<code>WolfTV-A2</code>, <code>WolfTV-A3</code>, …) on the server on air; the multiview shows each of them.</li>
+    <li><b>Panel → Show → Angles:</b> <i>Cameras</i> 2, 3 or 4 (admin; 3 is the safe choice, see <i>Connections per IP</i> below), tick <i>Director cuts between the angles</i> → <i>Save</i>. Within a few seconds the agent starts the extra clients (<code>WolfTV-A2</code>, <code>WolfTV-A3</code>, …) on the server on air; the multiview shows each of them.</li>
     <li><b>With OBS:</b> add one scene per angle — <code>Live 2</code>, <code>Live 3</code>, <code>Live 4</code> — each with a <i>Window Capture</i> of the window <code>WolfTV-A2</code>, <code>WolfTV-A3</code>, <code>WolfTV-A4</code> (same size and filters as in <code>Live</code>) plus the <code>CABLE Output</code> sound source and your overlay (<i>Add Existing</i> — only angle 1 has sound). Picture in picture is put into the scene on air by the agent (agent 1.12+). Other scene names: <code>scene_angles</code> in <code>config.json</code>.<br>
     The angle windows exist only while their angle runs (the agent starts them a few seconds after the live camera is on the server). <i>Game Capture</i> (“Capture specific window”) or <i>Window Capture</i> with the method <i>Windows 10 (1903 and up)</i> both work. Black picture? Tick <i>Multi-adapter compatibility</i> in the source — an ET started while you are logged in over Remote Desktop renders on the remote display adapter. Leave the remote session with <code>tscon %sessionname% /dest:console</code> (admin prompt) instead of closing it, so the desktop keeps rendering on the graphics card.</li>
     <li><b>Without OBS</b> (Linux / Docker, the agent streams itself): nothing to set up — the agent moves the window on air onto the picture it records and draws the picture in picture itself.</li>
@@ -958,6 +962,7 @@ php backup.php restore wolftv-backup-20261203-042700-auto.zip</pre></div>
     <tr><td>Machine</td><td>every angle costs about as much CPU/GPU and RAM as the live ET (720p on a strong CPU, more with a GPU)</td></tr>
     <tr><td>Ports</td><td>pipes <code>8800</code>–<code>8802</code> on <code>127.0.0.1</code> (<code>angle_pipe_base</code>), nothing to open</td></tr>
     <tr><td>Files</td><td>every angle has its own folder <code>angles/a2</code> … next to <code>config.json</code>, with the mods of the live ET folder linked in — no download, no extra disk space. Own folders are needed: mods like silEnT and N!tmod recognise a player by a key file in that folder. Do not copy anything into them: before every start the agent deletes key files there that are copies of the live camera's (agent 1.12.5)</td></tr>
+    <tr><td>Connections per IP</td><td>many mods allow only a few clients from one IP: N!tmod 3 (<code>ip_max_clients</code>), NoQuarter 3, ETrun 3, ETPub/etmod 4 (<code>g_maxConnsPerIP</code>). Every camera counts, and so does anyone playing from the stream PC's address — <b>live + 2 angles is the safe default</b>. An angle refused for that reason stays off on that server for 6 hours (Discord alert <code>angles-blocked</code>; agent 1.15+ with a WolfTV client newer than 1.7.3 / RTCW 1.0.3 — older clients do not report the refusal text, so the angle keeps retrying)</td></tr>
     <tr><td>Server refuses a second camera</td><td>if a server drops the live camera twice within 45 s of an angle joining, the angles stay off on that server for 6 hours instead of costing the broadcast (Discord alert, note on the Angles page; agent 1.12.3)</td></tr>
     <tr><td>Agent update</td><td>the angles keep running; the updated agent takes them and the live ET over</td></tr>
     <tr><td>Windows without OBS</td><td>not supported — use OBS</td></tr>
