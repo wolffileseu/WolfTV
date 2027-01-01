@@ -841,6 +841,7 @@ docker compose logs panel | grep admin</pre></div></li>
     <ul>
       <li>Is there a window <code>WolfTV-A2</code> at all (taskbar, Alt-Tab)? No: look for <code>angles:</code> lines in the agent log — the angle starts only when the live camera is on the server, and stays off on a server that refused it (<i>Angles</i> page shows a note).</li>
       <li>Window there but black in OBS: in the source tick <i>Multi-adapter compatibility</i>, or use <i>Window Capture</i> with <i>Windows 10 (1903 and up)</i>. Typical after starting ET over Remote Desktop — leave the session with <code>tscon %sessionname% /dest:console</code>.</li>
+      <li>Camera windows in the way? Do not minimize them: Windows does not draw a minimized window, so OBS gets a black picture. Add <code>+set cl_wtvStealth 1</code> to <code>et_args</code> (WolfTV client 1.7.5+ / RTCW 1.0.5+, windowed mode): the window keeps rendering but has no taskbar button, stays behind every other window and restores itself at once when minimized. Capture it with <i>Window Capture</i> method <i>Windows 10 (1903 and up)</i> or <i>Game Capture</i>; the old <i>BitBlt</i> method shows a covered window black.</li>
       <li>After an agent update the live camera shows free cam and there are no angles: agent before 1.12.4 sometimes did not take the running ET over — press <i>Start</i> once in the panel, then update.</li>
     </ul>
   </div></details>
